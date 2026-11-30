@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+IRRA-main/datasets/TextReID/
+*.pth
+*.pt
+*.npz
+*.npy
+*.pkl
+logs/
+outputs/

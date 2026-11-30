@@ -1,0 +1,10 @@
+{
+  "source_a_config": "/root/autodl-tmp/p4_preexp/hist/devA_hist.yaml",
+  "variants": {
+    "base_clean": "none",
+    "c0_sdm": "sdm",
+    "c0_ce": "ce"
+  },
+  "split_change": "official full train -> development train_reduced",
+  "only_c0_training_difference": "deg_retrieval_loss"
+}
