@@ -2,7 +2,7 @@
 
 论文《混合可用性图库下基于来源门控分数迁移的RGB-T文本行人检索》（Source-Gated Score Transfer for Text-to-RGB-T Person Retrieval over Mixed-Availability Galleries，投稿中）的实验代码。
 
-本仓库是作者开发仓库在一个提交上的代码快照，只含代码、配置、测试、划分名单，以及运行所需的词表、依赖清单与说明文件。全部文件的 sha256 见 FILES.sha256，论文补充材料表N1所列冻结脚本的校验值与之一致。
+本仓库以作者开发仓库的代码快照为基线，另附下文标注来源的 R23 统计与判读代码。发布内容包括代码、配置、测试、划分名单，以及运行所需的词表、依赖清单与说明文件。全部文件的 sha256 见 FILES.sha256，论文补充材料表N1所列冻结脚本的校验值与之一致。
 
 ## 仓库内容
 
@@ -63,6 +63,67 @@
 7. 供体集合对照（CPU）：IRRA-main/tools/p4/r22/p4_r22.sh（IRRA-main/tools/p4/r22/README_r22.md）。
 
 驱动脚本与说明文件中的默认路径是作者服务器上的路径，使用时需改为自己的路径，部分驱动支持用环境变量覆盖。
+
+## R10 变化的组成统计与第二编码器判读
+
+本节新增的 R23 文件来自开发仓库提交 `5dcbd1c938a2169a99935c002635f11bb070b1f0`。仓库其余代码仍以 `e4b261ccdad61466d4becdf86bddb0d9185a26c4` 的快照为基线。
+
+| 文件（相对于 `IRRA-main`） | 来源 |
+|---|---|
+| `tools/p4/r23/r10_exchange.py`、`tools/p4/r23/r23_judge.py` | 取自开发提交，字节一致 |
+| `tools/p4/r23/driver.py`、`tools/p4/r23/stage_process.py`、`tools/p4/r23/p4_r23.sh` | 取自开发提交，字节一致 |
+| `tests/p4/test_r23_r10x.py`、`tests/p4/test_r23_stage_process.py` | 取自开发提交，字节一致 |
+| `tools/p4/r23/training.py` | 公开快照专用。原样保留判读使用的 `inside` 路径检查与 `write_json` 写出函数 |
+| `tests/p4/test_r23_judge_rules.py` | 公开快照专用。原样提取开发测试中的判读规则和输入夹具 |
+
+### R10 变化的组成统计
+
+`r10_exchange.py` 在同一查询上比较两种方法的命中，分别统计未命中转为命中、命中转为未命中、两者都命中、两者都未命中，以及净变化。输出同时覆盖 R1、R5、R10。
+
+将常数迁移对照（`p4_r17_out/const`、`p4_r18_out/const`、`p4_r18_out/subset/const`）及供体集合对照（`p4_r22_out/s1/rgbt`、`p4_r22_out/s1/rgbnt`、`p4_r22_out/s1/rgbnt_subset`）的逐查询记录和对应 `*_cells.csv` 放在同一输入根目录下，并保留这些相对路径。常数对照读取 `r17*perq_ext.pkl`，供体对照读取 `*perq_ext.pkl`。每个可用范围需要三个训练种子与三个拟合种子的九个单元。使用由复现流程生成的记录。结果写入输入根目录下的 `p4_r23_out/r10x`。X1 计算来源签名时会读取公开仓库的 HEAD，请在公开仓库的 Git 检出中运行。
+
+从 `IRRA-main` 目录运行。`DATA_ROOT` 表示输入根目录，`REPO_DIR` 表示含 `IRRA-main` 的公开仓库目录。`p4_r23.sh` 的默认路径是作者服务器上的目录，使用时用 `P4_ROOT`、`P4_REPO`、`CONDA_BASE` 或直接调用时的 `--root` 指定自己的位置。下面的 Bash 命令假定所需 Python 环境已经激活。
+
+```bash
+python -B tools/p4/r23/driver.py --stage X1 --root "$DATA_ROOT"
+STAGE=X1 P4_ROOT="$DATA_ROOT" P4_REPO="$REPO_DIR" SKIP_CONDA=1 bash tools/p4/r23/p4_r23.sh
+```
+
+公开复现流程经这两个入口只支持 X1。P0、T0、T1、T2 阶段依赖未公开的第二编码器流程。第二编码器的评估和判读使用下述独立命令。
+
+### 第二编码器验证
+
+第二编码器的训练目标与文本处理代码移植自 `Yifei-AHU/RGBT-PEDE` 的提交 `1ca105f668fb71352d888a6c1f37e0b382461d0d`。该仓库未附许可证，这部分代码不随本仓库发布。公开版 `tools/p4/r23/training.py` 只含判读用的路径检查与 JSON 写出函数。
+
+取得训练种子 101、102、103 各自的开发集、测试集和训练身份红外特征 NPZ 档案后，用冻结的 `r19_variants.py` 在开发集拟合并在测试集评估。对每个训练种子运行拟合种子 7001、7002、7003，各运行一次，共九个单元。`SEED` 和 `FIT` 表示本次的种子，`DEV_DIR`、`DEV_STEM` 分别表示开发档案所在目录与不含 `.npz` 的文件名，`TEST_NPZ` 与 `TRAIN_IR_NPZ` 表示另两份档案。`UNITS` 表示九个单元的上级目录，`JUDGE_DIR` 应位于 `$DATA_ROOT/p4_r23_out` 下。先创建各单元输出目录与判读目录。
+
+```bash
+mkdir -p "$UNITS/s${SEED}_f${FIT}"
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python -B tools/p4/transfer/r19_variants.py --b12 . --feats "$DEV_DIR" --base "$DEV_STEM" --adapter "$DEV_STEM" --assign none --out "$UNITS/s${SEED}_f${FIT}" --tag "r19_s${SEED}_f${FIT}" --assign_seeds 7031 7032 7033 7034 7035 --mixes M0 M4 M6c M1g M4c60 M9 M5e M5f M4id M10 M4c25 M4c50 M4c75 --skip_joint --methods 'B*' CAET A-SRC-2f A-2f-EM A-2f-ctxn A-2f-ctxn-g GP-same KR RVN QE-DBA KRir RVNir QEir FeatImp FeatImp-g KR+M RVN+M QE+M KRir+M RVNir+M QEir+M GP+M QE+CAET QE+SRC2f QE+EM QE+Orc DB Raw Oracle-A QE+CtxOnly QE+SRC2f+kap QE+SRC2f+pI QE+Const QE+NoGate --grid_preset v3 --select_rule constrained --r_max 0.999999 --tie_break bstar --test_npz "$TEST_NPZ" --link_map train_lda --train_ir_npz "$TRAIN_IR_NPZ" --test_seed "$FIT" --perq_ext --nogate_rmax
+```
+
+九个单元完成后，`ORIGINAL` 指向原编码器的 `p4_r22_out/s1/rgbt`，用于读取九个单元的 M0 B* 参考格。判读写出 `r23_judge.json` 和 `r23_judge.md`。
+
+```bash
+mkdir -p "$JUDGE_DIR"
+python -B tools/p4/r23/r23_judge.py --root "$DATA_ROOT" --units "$UNITS" --original "$ORIGINAL" --out "$JUDGE_DIR"
+```
+
+A 组含 M4、M6c、M1g、M4c60、M9。B 组含 M5e、M5f、M4id。差值单位为百分点。逐种子等权聚合拟合种子、分配种子和组内混合，配对区间使用身份簇百分位 bootstrap，4000 次，种子为 7。阈值作用于未舍入值。
+
+1. V9-1 每个种子的 A 组 QE+M − QE-DBA mAP 均 ≥ +1.0，且区间下界 > 0。
+2. V9-2 每个种子的 B 组 QE+M − QE-DBA mAP 和 R1 均 ≥ −0.3。
+3. V9-3 比较 QE+M − QE+Const。每个种子须满足下列至少一个条件。A 组 mAP ≥ +0.5 且区间下界 > 0，同时 B 组 mAP ≥ −0.1、R1 ≥ −0.3。或者 B 组 mAP ≥ +0.3 且区间下界 > 0，同时 A 组 mAP 和 R1 均 ≥ −0.3。
+
+V9-1 与 V9-2 同时成立时标记「重现」。V9-2 失败，或任一种子 A 组 mAP 差及其区间上界均小于 0 时标记「有损失」。V9-1 失败且满足以下任一条件时标记「未观察到增益」。全部 A 组区间均包含 0，或全部 A 组点估计的绝对值均小于 1.0。其余标记「不一致」。V9-3 单列。
+
+本节合成测试从 `IRRA-main` 运行。X1 的来源签名需要在 Git 检出中运行测试，后台生命周期用例需要 Linux。
+
+```bash
+python -B -m unittest discover -s tests/p4 -p test_r23_r10x.py -v
+python -B -m unittest discover -s tests/p4 -p test_r23_judge_rules.py -v
+python -B -m unittest discover -s tests/p4 -p test_r23_stage_process.py -v
+```
 
 ## 许可与致谢
 
