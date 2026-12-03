@@ -125,6 +125,67 @@ python -B -m unittest discover -s tests/p4 -p test_r23_judge_rules.py -v
 python -B -m unittest discover -s tests/p4 -p test_r23_stage_process.py -v
 ```
 
+## R25 · 来源分层与固定前 10 名
+
+本节的 R25 文件来自作者开发仓库提交 `0819ccf201a313415fd518af9e0c363888c9a1f8`。仓库其余文件的来源保持原有约定。
+
+| 文件（相对于 `IRRA-main`） | 来源 |
+|---|---|
+| `tools/p4/transfer/r25_strata.py`、`tools/p4/r25/common.py`、`tools/p4/r25/record.py`、`tools/p4/r25/strata_agg.py` | 开发提交的原始字节 |
+| `tools/p4/r25/launch.py`、`tools/p4/r25/p4_r25.sh`、`tools/p4/r25/README_r25.md` | 开发提交的原始字节 |
+| `tests/p4/test_r25.py`、`tests/p4/test_r25_background.py` | 开发提交的原始字节 |
+| `tools/p4/r25/driver.py` | 公开仓库专用版本，保留干净工作区检查并记录实际 HEAD，放宽开发分支名与父提交的限制 |
+
+评估、记录和汇总脚本逐字节取自开发提交。论文结果由开发版驱动得到。`tools/p4/r25/README_r25.md` 是开发仓库的原说明，分支名、拉取命令和目录对应作者的开发环境。公开仓库按本节运行。
+
+### 两项分析与判读
+
+两项分析均在查看原测试结果后设计，覆盖 RGBT-PEDES 和 RGBNT201-PEDES 全量。来源分层衡量逐项门控相对图库级强度和常数迁移的增益在何种来源条件下出现。以查询身份在本次图库中的可用性划分。有来源层同时有该身份的仅红外项和双模态完整项。无来源层有该身份的仅红外项且没有该身份的双模态完整项。其余层没有该身份的仅红外项。完整项包括同时有两种模态的噪声和模糊样本。身份只用于离线统计。
+
+固定前 10 名衡量冻结头部后还剩多少增益。组合排序保留头方法前 10 名的项目及顺序，其余候选取尾方法的顺序。三个组合为 `QE-DBA>QE+M`、`B*>A-2f-ctxn` 和 `B*>QE+M`。保留比例 ρ 是 A 组中组合相对头方法的 mAP 差除以尾方法相对头方法的 mAP 差。分母不为正时记为无定义。
+
+运行前写定的判读规则如下。差值使用未舍入的百分点。
+
+- **V10** 对有来源和无来源层分别比较 QE+M 相对 QE+CtxOnly 及 QE+Const 的 AP。三个种子的差均 ≥ +0.5 且各自区间下界 > 0，判为额外增益。三个种子的差均 ≤ −0.5 且各自区间上界 < 0，判为损失。其余为未达到门槛。零样本层单列。R10 与仅红外正样本前 10 名命中率只作描述。
+- **V11** 每个组合按 A 组逐种子的 ρ 判读。三个均 ≥ 0.5 为保留多数增益，三个均 < 0.5 为保留少数增益，其余为随种子而变。组合的 R1、R5 和 R10 与头方法逐查询一致，只用于正确性核对。另报告 `QE-DBA>QE+M` 在 B 组相对 QE-DBA 的三个种子 mAP 差是否均 ≥ −0.3。
+
+分层按查询与单元组成的观测对加权，固定前 10 名分析按 R19 先平均单元、再等权平均组内混合。区间使用身份簇 bootstrap，4000 次，种子 7。
+
+### 输入与运行
+
+将两数据集的开发集、测试集及训练身份红外特征 NPZ、冻结的前端选择文件，以及常数迁移对照和追加验证的逐查询记录放在输入根目录下，保留原复现流程的相对路径。`DATA_ROOT` 表示你自己的输入根目录。
+
+| 输入 | 相对于 `DATA_ROOT` 的位置 |
+|---|---|
+| RGBT 开发集 | `r13_inputs`（种子 101、102）与 `p4_r15_out/feats`（103） |
+| RGBT 测试集与训练身份红外 | `p4_r15_out/feats`，以及 `p4_r13_out/train_ir`（101、102）或 `p4_r15_out/train_ir`（103） |
+| RGBNT 全量开发集、测试集与训练身份红外 | `p4_r18_out/feats` 和 `p4_r18_out/train_ir` |
+| 两数据集冻结的前端选择 | `p4_r15_out/test/constrained` 与 `p4_r18_out/test/constrained` 中相应种子单元 |
+| 常数迁移与追加验证的逐查询记录 | `p4_r17_out/const`、`p4_r18_out/const` 与 `p4_r19_out/s1` 下的对应单元，用于回归核对 |
+
+P0 校验代码、枚举和校验输入路径并生成计划。E 只用 CPU，根据固定选择在两个数据集各运行九个拟合单元并逐格写记录。S 校验产物和逐查询回归，再生成分层、固定前缀与判读结果。缺少 QE+CtxOnly 的可选追加验证档案时，S 会注明该部分未核对。STATUS 显示进度，PACK 仅打包 S 的摘要。结果写入 `DATA_ROOT` 下的 `p4_r25_out`。
+
+启动脚本和开发版说明中的默认目录是作者服务器的目录。以下命令从公开仓库的 Git 检出根目录运行，先在已激活的 Python 环境中设定 `DATA_ROOT`，通过 `P4_ROOT` 和 `P4_REPO` 使用自己的目录。直接调用 Python 驱动时也可用 `--root`。
+
+```bash
+STAGE=P0 P4_ROOT="$DATA_ROOT" P4_REPO="$PWD" SKIP_CONDA=1 bash IRRA-main/tools/p4/r25/p4_r25.sh
+STAGE=E P4_ROOT="$DATA_ROOT" P4_REPO="$PWD" SKIP_CONDA=1 bash IRRA-main/tools/p4/r25/p4_r25.sh
+STAGE=S P4_ROOT="$DATA_ROOT" P4_REPO="$PWD" SKIP_CONDA=1 bash IRRA-main/tools/p4/r25/p4_r25.sh
+```
+
+每个阶段完成后再运行下一阶段。E 支持 `R25_PAR` 并行和 Linux 上的 `R25_DETACH=1` 后台执行。
+
+`r25_strata.py` 不带新选项时沿用 `r19_variants.py` 的输出。`run_record` 的脚本路径和 SHA-256 仍指向冻结的 `r19_variants.py`。实际执行脚本的 SHA-256 由 E 阶段清单记录。
+
+代码签名读取公开版的 `train.py`、`model/build.py`、`utils/options.py`，其字节与作者开发运行时不同。公开版 `tools/p4/r23/training.py` 的通用函数保留原样。开发侧通过训练入口将其纳入签名，公开侧的 L1 签名遍历不到它。开发侧签名还有公开快照缺少的 `datasets/dcalign_text.py`、`datasets/preprocessing.py`、`model/dcalign_s1.py`、`tools/p4/r23/captions.py` 和 `utils/qalr_v4_gate.py`。这些签名差异只影响同一检出下的计划校验和续跑匹配，评估与汇总数值不受影响。
+
+合成测试从 `IRRA-main` 目录运行，后台生命周期用例需要 Linux。
+
+```bash
+python -B -m unittest discover -s tests/p4 -p test_r25.py -v
+python -B -m unittest discover -s tests/p4 -p test_r25_background.py -v
+```
+
 ## 许可与致谢
 
 代码在 IRRA（Jiang 与 Ye，CVPR 2023，Cross-Modal Implicit Relation Reasoning and Aligning for Text-to-Image Person Retrieval）的开源实现基础上修改。IRRA 采用 MIT 许可（IRRA-main/LICENSE），本仓库中新增与修改的部分同样按 MIT 许可发布；IRRA-main/README.md 是上游项目的说明。分词器词表 IRRA-main/data/bpe_simple_vocab_16e6.txt.gz 来自 OpenAI CLIP。
