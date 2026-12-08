@@ -186,6 +186,86 @@ python -B -m unittest discover -s tests/p4 -p test_r25.py -v
 python -B -m unittest discover -s tests/p4 -p test_r25_background.py -v
 ```
 
+## R26 · 图库内分配对照
+
+这项对照衡量完整门控（`QE+M`）相对图库级门控（`QE+CtxOnly`）的增益有多少来自图库内各项的系数分配，有多少来自图库平均强度。补充材料将它记作 V12（附录 L.13），对应正文表 5 的“系数取图库内均值”“系数在图库内随机置换”两行与表 6 的“系数取均值”一列。
+
+本节所列文件来自开发仓库提交 `5e9359d64c71df1b09d519484c077a36834198d4`。仓库其余部分的来源沿用上文的说明。
+
+| 文件 | 来源 |
+| --- | --- |
+| `IRRA-main/tools/p4/transfer/r26_alloc.py` | 开发版评估脚本，逐字节导出 |
+| `IRRA-main/tools/p4/r26/record.py`、`IRRA-main/tools/p4/r26/alloc_agg.py` | 开发版记录与汇总脚本，逐字节导出 |
+| `IRRA-main/tools/p4/r26/driver.py` | 公开仓库专用版本，只放宽对作者开发分支名与父提交的核对，保留干净工作区和实际提交号检查 |
+| `IRRA-main/tools/p4/r26/p4_r26.sh`、`IRRA-main/tools/p4/r26/README_r26.md` | 开发版启动脚本与说明，逐字节导出 |
+| `IRRA-main/tests/p4/test_r26_eval.py`、`IRRA-main/tests/p4/test_r26_agg.py`、`IRRA-main/tests/p4/test_r26_driver.py` | 开发版合成测试，逐字节导出 |
+
+### 两个变体与判读
+
+两个变体保留 `QE-DBA` 前端、关联权重、仅红外接收项和并列处理。`QE+M-gmean` 用图库内实际被施加的、截断后的逐项系数均值代替各项系数。`QE+M-perm` 将同一组系数随机置换。每格默认 5 次置换，各次独立生成并单独记指标，汇总时先对同一查询的各次置换指标取均值。生成器种子是标签、拟合种子、混合、分配种子及从 1 开始的置换序号构成的紧凑 JSON 数组经 UTF-8 和 SHA-256 处理后，前 8 个字节所表示的大端整数。标签随范围及训练种子变化。空 `J`、没有完整项或 `J` 只有一项时，评估沿用 `QE+M` 的分数。
+
+| 量 | 定义 |
+| --- | --- |
+| D1 | `QE+M` − `QE+M-gmean` |
+| D2 | `QE+M` − `QE+M-perm` |
+| D3 | `QE+M-gmean` − `QE+CtxOnly` |
+| D0 | `QE+M` − `QE+CtxOnly` |
+| ρ | A 组 mAP 的 D1 除以 D0，按训练种子计算。D0 不为正时为无定义。 |
+
+A、B 组先等权汇总每种混合下的 15 格，再等权汇总组内混合。A 组分层沿用 R25。区间按身份簇抽样 4000 次，种子 7。分层区间采用比值型 bootstrap。
+
+判读仅用于 RGBT-PEDES，RGBNT201-PEDES 全量给出同样的描述性数字。V12-1 分别用 A 组 mAP 的 D1、D2 判读。三个下界均大于 0 为“图库内分配有贡献”，三个区间均含 0 或三个上界均小于 0 为“未见图库内分配的贡献”，其余为“随种子而变”。V12-2 使用 A 组 mAP 的 D1 除以 D0。三个份额均至少为 0.5 为“增益多数来自图库内分配”，三个均低于 0.5 为“增益多数来自图库平均强度”，其余为“随种子而变”。任一分母不为正时为“无定义”。V12-3 用无来源层 AP 的 D1，三个区间下界均大于 0 为“逐项分配减轻了无来源层的损失”，其余为“未证实”。B 组 mAP 的 D1、D2 只作描述。
+
+### 输入与运行
+
+在 `DATA_ROOT` 下放置与 R25 相同的开发集、测试集和训练身份红外特征 NPZ，以及冻结的前端选择文件。按 R25 的相对路径放置，并在 `DATA_ROOT/p4_r25_out/e/<范围>/s<训练种子>_f<拟合种子>/records` 提供 R25 的 E 阶段逐格记录，用于回归核对。
+
+从公开仓库根目录运行，`DATA_ROOT` 表示数据根目录。也可通过启动脚本的 `P4_ROOT` 和 `P4_REPO` 指定数据与仓库根目录。开发版脚本的默认路径是作者服务器上的目录，使用时以自己的路径覆盖。`tools/p4/r26/README_r26.md` 中的分支名、拉取命令和目录对应作者开发环境。公开版以本节的命令为准。
+
+```bash
+python -B IRRA-main/tools/p4/r26/driver.py --stage P0 --root DATA_ROOT
+python -B IRRA-main/tools/p4/r26/driver.py --stage E --root DATA_ROOT
+python -B IRRA-main/tools/p4/r26/driver.py --stage S --root DATA_ROOT
+```
+
+P0 核对公开检出的实际提交号、干净工作区、冻结脚本哈希和输入。E 在 CPU 上评估两个范围的 18 个单元，保存逐格记录与清单。S 核对 E 的清单与 R25 存档，随后生成对照、分层与判读结果。三个阶段均使用 CPU，输出写入 `DATA_ROOT/p4_r26_out`。
+
+评估输出的 `run_record` 中，`script` 和 `script_sha256` 指向冻结的 `r19_variants.py`。实际执行的 `r26_alloc.py` 的 SHA-256 记录在 P0 的计划以及 E 单元清单中，RGBNT 全量也用该哈希核验待执行脚本。代码签名范围内，公开版与作者运行时的差异沿用 R25 一节的说明。公开版 `r26/driver.py` 的哈希也随源码差异而改变。这些差异影响同一检出内的计划校验与续跑匹配，评估与汇总的数值路径相同。
+
+## 论文中的名称与代码中的名称
+
+论文正文按内容称呼各方法与缺失机制，代码、配置、输出文件与论文的补充材料沿用实验阶段的记号，对应关系见下表。
+
+| 论文正文 | 代码与补充材料 | 说明 |
+| --- | --- | --- |
+| SGT | `迁移层` | 红外关联、来源门控与分数迁移三步，接在前端之后 |
+| 基线 | `B*`（补充材料写作 `B★`） | 可用性感知的打分与校准，不做重排 |
+| QE-DBA（默认前端） | `QE-DBA` | α-QE/DBA |
+| QE-DBA-IR | `QEir` | QE-DBA 在红外链接图上的变体 |
+| KR，RVN | `KR`、`RVN` | k-reciprocal 重排与按视觉邻居重排 |
+| KR-IR，RVN-IR | `KRir`、`RVNir` | 二者在红外链接图上的变体 |
+| 对称传播 | `GP-same` | 含红外项之间的对称分数传播 |
+| 基线+SGT | `A-2f-ctxn` | SGT 直接接在基线之后，补充材料称“只用迁移” |
+| QE-DBA+SGT（完整方法） | `QE+M` | 补充材料也称“本文” |
+| 常数强度 | `QE+Const` |  |
+| 全强度（不设门控） | `QE+NoGate` |  |
+| 仅图库级统计（图库级门控） | `QE+CtxOnly` |  |
+| 仅逐项证据 | `QE+SRC2f` |  |
+| 系数取图库内均值，系数在图库内随机置换 | `QE+M-gmean`、`QE+M-perm` | 以 QE+M 在每张图库上给出的系数为基础（R26） |
+| EM 估计来源基率 | `QE+EM` |  |
+| 隐式拒绝（空选项） | `QE+CAET` |  |
+| 供体放宽为含红外项 | `QE+M-dH` |  |
+| 真值参考 | `QE+Orc` | 读取测试身份标签，只作诊断 |
+| 特征插补 | `FeatImp-r`、`FeatImp-g` | 前者用同一逐项门控系数，后者用全局系数 |
+| 保留前 10 名 | `固定前 10 名`（`R25`） |  |
+| 新编码器（第二套训练方案） | `第二编码器`（`r23`） |  |
+| A1、A2、A3、A4、A5 | `M4`、`M6c`、`M1g`、`M4c60`、`M9` | A 组，机制允许来源存在 |
+| B1、B2、B3 | `M5e`、`M5f`、`M4id` | B 组，每个仅红外项都没有来源 |
+| 身份内缺失相关性 c | `M4c25`、`M4c50`、`M4c75` | c = 0 为 M4，c = 1 为 M4id |
+| 按外观生成缺失的机制 | `M10` |  |
+| 模拟可用性图库 | `episode` |  |
+| 正文式(4)的最大链接强度 | `f1F` | 式(4)中到其他仅红外项的最大链接强度为 f1I |
+
 ## 许可与致谢
 
 代码在 IRRA（Jiang 与 Ye，CVPR 2023，Cross-Modal Implicit Relation Reasoning and Aligning for Text-to-Image Person Retrieval）的开源实现基础上修改。IRRA 采用 MIT 许可（IRRA-main/LICENSE），本仓库中新增与修改的部分同样按 MIT 许可发布；IRRA-main/README.md 是上游项目的说明。分词器词表 IRRA-main/data/bpe_simple_vocab_16e6.txt.gz 来自 OpenAI CLIP。
