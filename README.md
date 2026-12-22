@@ -2,18 +2,18 @@
 
 论文《混合可用性图库下基于来源门控分数迁移的RGB-T文本行人检索》（Source-Gated Score Transfer for Text-to-RGB-T Person Retrieval over Mixed-Availability Galleries，投稿中）的实验代码。
 
-本仓库以作者开发仓库的代码快照为基线，另附下文标注来源的 R23 统计与判读代码。发布内容包括代码、配置、测试、划分名单，以及运行所需的词表、依赖清单与说明文件。全部文件的 sha256 见 FILES.sha256，论文补充材料表N1所列冻结脚本的校验值与之一致。
+本仓库以作者开发仓库的代码快照为基线，另附下文标注来源的 R23 统计与判读代码。发布内容包括代码、配置、测试、划分名单，以及运行所需的词表、依赖清单与说明文件。全部文件的 sha256 见 FILES.sha256。
 
 ## 仓库内容
 
 - IRRA-main/tools/p4/transfer/：迁移层与各对照方法的评估脚本。r15_test.py 是测试评估主脚本，r17_const.py、r18_xcam.py、r19_variants.py、r22_donor.py 在其上增加对照与追加验证；judge_test.py、r17_judge.py 是判定脚本。
 - IRRA-main/tools/p4/r18/、r19/、r22/：第二数据集、追加验证与供体集合对照的驱动、运行器与判定脚本。
-- IRRA-main/tools/p4/r20/ 与 transfer/r20_dq.py：论文补充材料附录M中只在开发集上做的扩展尝试。
+- IRRA-main/tools/p4/r20/ 与 transfer/r20_dq.py：论文补充材料附录J中只在开发集上做的扩展尝试。
 - IRRA-main/tools/p4/ 下的 export_eval_split.py、export_train_ir_feats.py、pack_feats.py：特征导出与打包。
 - IRRA-main/ 下的 model、datasets、processor、solver、utils、train.py、test.py：检索编码器的训练与测试代码，在 IRRA 的基础上改造到 RGB-T。
 - IRRA-main/splits/：RGBT-PEDES 的开发身份名单，RGBNT201-PEDES 的开发身份名单及其与 RGBT-PEDES 的重叠映射。
 - IRRA-main/tests/p4/：单元测试与流程测试。其中一部分依赖作者开发仓库的历史提交、已导出的特征档案或数据集，在本快照中不能运行；不依赖这些的模块见下文“不需要数据的快速检查”。
-- standalone/：不在开发仓库内的独立脚本与配置。r17x_readout.py 与 ir10.py 用于论文补充材料附录N.4第(5)步（R5丢失组成、仅红外正样本的前10名命中），p4_exact_means.py 与 p4_exact2.py 用于第(8)步（三种子均值），b8_recompute2.py 用于第(9)步（参数重算）；configs/base_clean.yaml 是在 RGBT-PEDES 上训练检索编码器所用的配置，configs/config_derivation.json 记录该配置的派生方式。
+- standalone/：不在开发仓库内的独立脚本与配置。r17x_readout.py 与 ir10.py 用于论文补充材料附录H（R5丢失组成、仅红外正样本的前10名命中），p4_exact_means.py 与 p4_exact2.py 用于计算三种子均值，b8_recompute2.py 用于参数重算；configs/base_clean.yaml 是在 RGBT-PEDES 上训练检索编码器所用的配置，configs/config_derivation.json 记录该配置的派生方式。
 
 训练入口还导入了若干与本文方法无关的模块（如 model/mraf.py、utils/mdrc.py），它们来自作者的其他工作，本文的训练配置不启用。
 
@@ -52,7 +52,7 @@
 
 ## 复现流程
 
-完整步骤、参数与各表图对应的产物见论文补充材料附录N。概要如下，各步的命令行见括号中的说明文件或驱动脚本。
+各表图对应的代码见下文“论文表图与代码的对应”一节。概要如下，各步的命令行见括号中的说明文件或驱动脚本。
 
 1. 训练检索编码器（GPU）：三个训练种子 101、102、103，各训练 60 轮取末轮权重，不按指标选择检查点。
 2. 导出特征（GPU）：export_eval_split.py 导出开发集与测试集的逐模态特征，pack_feats.py 打包；export_train_ir_feats.py 导出训练身份的红外特征。
@@ -64,7 +64,7 @@
 
 驱动脚本与说明文件中的默认路径是作者服务器上的路径，使用时需改为自己的路径，部分驱动支持用环境变量覆盖。
 
-## R10 变化的组成统计与第二编码器判读
+## R10 变化的组成统计与 DCAlign-S1（第二编码器）判读
 
 本节新增的 R23 文件来自开发仓库提交 `5dcbd1c938a2169a99935c002635f11bb070b1f0`。仓库其余代码仍以 `e4b261ccdad61466d4becdf86bddb0d9185a26c4` 的快照为基线。
 
@@ -89,11 +89,11 @@ python -B tools/p4/r23/driver.py --stage X1 --root "$DATA_ROOT"
 STAGE=X1 P4_ROOT="$DATA_ROOT" P4_REPO="$REPO_DIR" SKIP_CONDA=1 bash tools/p4/r23/p4_r23.sh
 ```
 
-公开复现流程经这两个入口只支持 X1。P0、T0、T1、T2 阶段依赖未公开的第二编码器流程。第二编码器的评估和判读使用下述独立命令。
+公开复现流程经这两个入口只支持 X1。P0、T0、T1、T2 阶段依赖未公开的 DCAlign-S1（第二编码器）流程。DCAlign-S1（第二编码器）的评估和判读使用下述独立命令。
 
-### 第二编码器验证
+### DCAlign-S1（第二编码器）验证
 
-第二编码器的训练目标与文本处理代码移植自 `Yifei-AHU/RGBT-PEDE` 的提交 `1ca105f668fb71352d888a6c1f37e0b382461d0d`。该仓库未附许可证，这部分代码不随本仓库发布。公开版 `tools/p4/r23/training.py` 只含判读用的路径检查与 JSON 写出函数。
+DCAlign-S1（第二编码器）的训练目标与文本处理代码移植自 `Yifei-AHU/RGBT-PEDE` 的提交 `1ca105f668fb71352d888a6c1f37e0b382461d0d`。该仓库未附许可证，这部分代码不随本仓库发布。公开版 `tools/p4/r23/training.py` 只含判读用的路径检查与 JSON 写出函数。
 
 取得训练种子 101、102、103 各自的开发集、测试集和训练身份红外特征 NPZ 档案后，用冻结的 `r19_variants.py` 在开发集拟合并在测试集评估。对每个训练种子运行拟合种子 7001、7002、7003，各运行一次，共九个单元。`SEED` 和 `FIT` 表示本次的种子，`DEV_DIR`、`DEV_STEM` 分别表示开发档案所在目录与不含 `.npz` 的文件名，`TEST_NPZ` 与 `TRAIN_IR_NPZ` 表示另两份档案。`UNITS` 表示九个单元的上级目录，`JUDGE_DIR` 应位于 `$DATA_ROOT/p4_r23_out` 下。先创建各单元输出目录与判读目录。
 
@@ -188,7 +188,7 @@ python -B -m unittest discover -s tests/p4 -p test_r25_background.py -v
 
 ## R26 · 图库内分配对照
 
-这项对照衡量完整门控（`QE+M`）相对图库级门控（`QE+CtxOnly`）的增益有多少来自图库内各项的系数分配，有多少来自图库平均强度。补充材料将它记作 V12（附录 L.13），对应正文表 5 的“系数取图库内均值”“系数在图库内随机置换”两行与表 6 的“系数取均值”一列。
+这项对照衡量完整门控（`QE+M`）相对图库级门控（`QE+CtxOnly`）的增益有多少来自图库内各项的系数分配，有多少来自图库平均强度。对应正文表4中系数重新分配的两行、表5的“系数取均值”一列与补充材料表F5。
 
 本节所列文件来自开发仓库提交 `5e9359d64c71df1b09d519484c077a36834198d4`。仓库其余部分的来源沿用上文的说明。
 
@@ -232,21 +232,75 @@ P0 核对公开检出的实际提交号、干净工作区、冻结脚本哈希�
 
 评估输出的 `run_record` 中，`script` 和 `script_sha256` 指向冻结的 `r19_variants.py`。实际执行的 `r26_alloc.py` 的 SHA-256 记录在 P0 的计划以及 E 单元清单中，RGBNT 全量也用该哈希核验待执行脚本。代码签名范围内，公开版与作者运行时的差异沿用 R25 一节的说明。公开版 `r26/driver.py` 的哈希也随源码差异而改变。这些差异影响同一检出内的计划校验与续跑匹配，评估与汇总的数值路径相同。
 
+## R27 至 R33
+
+论文以 MLM 损失权重为 1 的 IRRA 为基础编码器（`r19/training.py`、`configs/p4/r19_mlm1_override.yaml`）。MLM 损失权重为 2 的编码器只用于敏感性对照。
+
+本节代码取自开发提交 `eedde7df31f55c072c799c693a52a2a653e1ea59`。R31 的 `digest.py` 和 `p4_r31.sh` 取自修复提交 `0c4da4bb51e61d0889bb3392917afb67402c2868`。下文列出未收录的文件。R27、R28 驱动保留开发版原文，本节没有新增公开仓库专用驱动。既有的 R25、R26 驱动沿用公开版。
+
+### 阶段、输入与运行环境
+
+下表说明作者的实验流程。各轮目录相对 `IRRA-main/tools/p4/`，入口为 `rNN/p4_rNN.sh`，用 `STAGE` 选择阶段，`STATUS` 在 CPU 上查询状态。各目录的 `README_rNN.md` 保留开发环境说明、运行顺序与判读规则。**公开快照只支持下文列明的部分流程**，保留的启动脚本也记录了原调用方式。
+
+默认目录指向作者服务器。用 `P4_ROOT` 指定自己的数据与各轮产物根目录，保留各轮的相对目录结构。R27 至 R29 另用 `P4_REPO` 指向仓库根目录，R30 至 R33 从脚本位置定位仓库。涉及 RGBT 图像的流程按相应轮次说明设置 `RGBT_ROOT_DIR`。以下除标明 GPU 的计算外均使用 CPU，设备预检还会读取 GPU 信息。
+
+| 轮次与入口 | 用途与阶段 | 主要输入 |
+| --- | --- | --- |
+| R27 · `p4_r27.sh` | 开发集诊断。PRE 核对输入，S0 与 R20 回归比对，F 检查前端网格、强度曲线与权重，L 比较三种红外关联空间及未校准对照。D 用冻结的 DINOv2 提取红外特征（GPU），DL 比较 CLS 与 GeM 关联，J 汇总判读。 | R20 的 MLM2 开发输入及 P0 记录、R19 的 MLM1 开发和训练红外档案、S4 选择、图像、划分与本地 DINOv2 权重。 |
+| R28 · `p4_r28.sh` | 单独训练红外关联器 B1，论文未采用。PRE 核对输入，S0 与 R27 比对，T 训练两套配方（GPU），X 先做 X0 退化重放核对再导出（GPU），E 比较原关联与独立关联，J 汇总。 | MLM1 模型、开发与训练红外档案、缩减训练集和开发集图像、划分、ViT-B 权重与 R27 的 F 记录。 |
+| R29 · `p4_r29.sh` | ViT-L 与 DCAlign-F 开发集实验。PRE 核对环境与输入，H 核对参考模型，S0 核对默认评估与 MLM1 配方。TL、TD 分别训练 ViT-L、DCAlign-F，XL、XD 分别导出开发与训练红外特征（四阶段均用 GPU）。G 检查编码器表现，E 评估迁移，J 汇总。 | 两个数据集的 MLM1 配方与记录、DCAlign-S1 权重与记录、参考实现、预训练权重、训练和开发图像及划分。 |
+| R30 · `p4_r30.sh` | PRE 只读核验生产记录、封存清单和环境。XT 先做 XT0 顺序与退化核对，再导出并封存新编码器测试特征（GPU），不计算检索分数。 | R19、R28、R29 的配置、权重、档案与摘要，测试标注、划分和图像。 |
+| R31 · `p4_r31.sh` | 冻结与测试评估。PRE 核验封存输入，FZ 固定方法、输入与命令，T0 核对参数与特征，T1 评估各编码器，T1b 比较关联空间与曲线。T2 先核对历史重建，再在基础编码器上按原脚本重跑 R15 至 R26 的测试侧项目。PLAN 只读列出补跑计划，J 汇总。 | 开发、训练红外和封存测试档案，选择文件、相机与划分记录、末轮权重及历史输出。 |
+| R32 · `p4_r32.sh` | 冻结后的补充分析。PRE 核验输入并估算资源，S0 与 R31 比对，E 评估对称传播、GSRW、MBSOS、缺失率、双向缺失与截断关联，TM 用合成特征测量不同规模的耗时，J 汇总。 | 两个数据集的 MLM1 档案、封存摘要和可用的 R31 记录。 |
+| R33 · `p4_r33.sh` | 只读提取。PRE 核对 R31 完成状态和资源，X 依次提取前列命中、门控参数、来源覆盖及权重、案例、选择记录、训练统计、组成与曲线，J 汇总。X2 只用开发和训练红外档案重建拟合参数。 | R31 正式输出、历史对照与诊断记录、开发和训练红外档案、标注及其摘要。 |
+
+### 公开版本的运行范围
+
+公开版 `train.py`、`model/build.py`、`utils/options.py` 去掉了 DCAlign-S1 的训练分派、模型分派与专用参数，其余代码与作者运行时相同。IRRA 与 ViT-L 的训练不经过这些分支。三份文件的字节差异使代码签名不同，对这两条训练路径只影响同一检出下的计划校验与续跑匹配。DCAlign-S1 与 DCAlign-F 的训练代码均未发布。
+
+- **R27、R28** 的驱动可导入。公开版 `r23/training.py` 没有训练侧的 `dataset_root`，R27 的 D 在定位 RGBT 图像时会停止，DL 需要已完成的 D。R27 的 PRE、S0、F、L 与不含 DL 的 J 可按依赖顺序使用。R28 的 PRE、T、X 也需要该函数，无法从头运行完整流程。S0 可单独做回归核对，E、J 仍要求各自的上游状态和产物。
+- **R29 至 R33** 的 `driver.py` 均未收录，因而表中这五轮的启动脚本无法启动任何阶段，包括 STATUS。R29 驱动导入 `r23/encoder_stages.py`，该模块依赖 `r23/encoder_cli.py`，后者在导入时读取公开版 `r23/training.py` 缺少的 `NOCOLOR_SHA256`。这两个辅助模块及同样依赖 `encoder_cli.py` 的 `r23/resume.py` 未收录。R30、R31、R32、R33 驱动依次在导入时依赖前一轮驱动。
+- **R29** 的 `train_vitl.py` 在导入时需要 `dataset_root`，且 MLM1 基础配方继承了旧版 DCAlign-lite 参数，故没有收录 TL 的这个入口。`s1a_judge.py` 导入上述 R23 模块及 R29 驱动，G、J 的判读入口也未收录。`dcalign_f.py` 包含来自 `Yifei-AHU/RGBT-PEDE` 的移植代码，`hookcheck.py` 用于参考核对，`export_fused.py` 导入移植模块，故未收录 H、TD、XD 的这些文件。已有档案的开发集迁移评估代码见 `transfer/r29_s1a.py`。
+- **R30** 的 `test_export.py` 在导入时依赖 `export_fused.py`，因此 XT 的所有编码器共用的导出入口均未收录。
+- **R31** 保留 `transfer/r31_eval.py`、`r31/replay.py`、`freeze.py`、`parity.py`、`enc_judge.py` 与 `digest.py`。冻结检查保持原样，外围清单还需要缺失的 `r30/driver.py`。历史启动文件 `r31/replay/p4_r15_test.sh` 含固定远端主机地址，未收录。保留的 `r31/replay/p4_r15_s103.sh` 只记录历史调用，直接启动会在 R15 的固定提交核对处停止。T2 使用的 `transfer/r15_test.py` 仍在仓库内。
+- **R32、R33** 保留 `transfer/r32_eval.py`、`r32/baselines.py`、`guard.py`、`timing32.py` 与 R33 各提取模块。R32 的 `judge32.py` 须从缺失的同轮驱动读取方法清单，未收录。评估入口仍执行各自的档案检查，提取和汇总模块需由调用方提供对应输入。
+
+测试目录为 `IRRA-main/tests/p4/`。因在导入时依赖移植模块或核对脚本，未收录 `test_r29_dcalign_f.py`、`test_r29_export.py`、`test_r30_export.py`。因在导入时依赖缺失的训练、驱动或判读模块，未收录 `test_r29_vitl.py`、`test_r29_driver.py`、`test_r29_s1a.py`、`test_r30_driver.py`、`test_r31_driver.py`、`test_r31_fix1.py`、`test_r31_replay.py`、`test_r32_driver.py`、`test_r32_judge.py`、`test_r33_driver.py`。`test_r32_eval.py` 中的 `test_enabled` 需要 `r32/driver.py` 的方法清单，其余用例原样保存在 `test_r32_eval_public.py`。在 `IRRA-main` 下运行这些测试时，用 `python -B -m pytest -o pythonpath=tests/p4` 后接测试文件路径，供同目录辅助模块互相导入。
+
+## 论文表图与代码的对应
+
+表中阶段沿用作者运行时的名称，公开版本的入口限制见上节。
+
+| 论文位置 | 代码与阶段 |
+| --- | --- |
+| 表2，表D1 至 D5 | R31 T1（`r31_eval.py`）。GSRW、MBSOS、QE-DBA+对称传播及其变体来自 R32 E（`r32_eval.py`、`r32/baselines.py`）。 |
+| 表3，表E1 至 E3 | 基础编码器训练见 `r19/training.py`，ViT-L 的开发入口为未收录的 `r29/train_vitl.py`。评估见 R31 T1。 |
+| 表4，表F1 至 F4，图4 | R31 T1、T1b。表4 中系数重新分配的两行与表F5 来自 R31 T2 重跑 R26。 |
+| 表5，表F6 | R31 T2 重跑 R25。 |
+| 附录F.6 的供体放宽 | R31 T2 重跑 R22。 |
+| 图2(a)，表G1 | R31 T1。 |
+| 图2(b)，表G2 | R32 E。 |
+| 表G3，表G4 | R31 T2 重跑 R18、R19。 |
+| 表H1，表H2，表H4 | R31 T2 的 R17X、R23 X1、R25。 |
+| 图3，表B4，表B5，表G5，表H3，附录H.5 | R33 的 `extract.py`、`rankings.py`、`refit.py`、`tables.py` 等提取模块。 |
+| 表I1，表I2 | R32 TM、E。 |
+| 附录J | R20、R27、R28 的开发集实验。 |
+
 ## 论文中的名称与代码中的名称
 
-论文正文按内容称呼各方法与缺失机制，代码、配置、输出文件与论文的补充材料沿用实验阶段的记号，对应关系见下表。
+论文正文与补充材料按内容称呼各方法与缺失机制，代码、配置与输出文件沿用实验阶段的记号，对应关系见下表。
 
-| 论文正文 | 代码与补充材料 | 说明 |
+| 论文正文 | 代码 | 说明 |
 | --- | --- | --- |
 | SGT | `迁移层` | 红外关联、来源门控与分数迁移三步，接在前端之后 |
-| 基线 | `B*`（补充材料写作 `B★`） | 可用性感知的打分与校准，不做重排 |
+| 基线 | `B*` | 可用性感知的打分与校准，不做重排 |
 | QE-DBA（默认前端） | `QE-DBA` | α-QE/DBA |
 | QE-DBA-IR | `QEir` | QE-DBA 在红外链接图上的变体 |
 | KR，RVN | `KR`、`RVN` | k-reciprocal 重排与按视觉邻居重排 |
 | KR-IR，RVN-IR | `KRir`、`RVNir` | 二者在红外链接图上的变体 |
 | 对称传播 | `GP-same` | 含红外项之间的对称分数传播 |
-| 基线+SGT | `A-2f-ctxn` | SGT 直接接在基线之后，补充材料称“只用迁移” |
-| QE-DBA+SGT（完整方法） | `QE+M` | 补充材料也称“本文” |
+| 基线+SGT | `A-2f-ctxn` | SGT 直接接在基线之后 |
+| QE-DBA+SGT（完整方法） | `QE+M` |  |
 | 常数强度 | `QE+Const` |  |
 | 全强度（不设门控） | `QE+NoGate` |  |
 | 仅图库级统计（图库级门控） | `QE+CtxOnly` |  |
@@ -258,13 +312,32 @@ P0 核对公开检出的实际提交号、干净工作区、冻结脚本哈希�
 | 真值参考 | `QE+Orc` | 读取测试身份标签，只作诊断 |
 | 特征插补 | `FeatImp-r`、`FeatImp-g` | 前者用同一逐项门控系数，后者用全局系数 |
 | 保留前 10 名 | `固定前 10 名`（`R25`） |  |
-| 新编码器（第二套训练方案） | `第二编码器`（`r23`） |  |
+| DCAlign-S1 | `第二编码器`（`r23`） |  |
 | A1、A2、A3、A4、A5 | `M4`、`M6c`、`M1g`、`M4c60`、`M9` | A 组，机制允许来源存在 |
 | B1、B2、B3 | `M5e`、`M5f`、`M4id` | B 组，每个仅红外项都没有来源 |
 | 身份内缺失相关性 c | `M4c25`、`M4c50`、`M4c75` | c = 0 为 M4，c = 1 为 M4id |
 | 按外观生成缺失的机制 | `M10` |  |
 | 模拟可用性图库 | `episode` |  |
-| 正文式(4)的最大链接强度 | `f1F` | 式(4)中到其他仅红外项的最大链接强度为 f1I |
+| 正文式(5)的最大链接强度 | `f1F` | 式(5)中到其他仅红外项的最大链接强度为 f1I |
+| 基础编码器 | `mlm1` |  |
+| IRRA（MLM权重2） | `mlm2` |  |
+| DCAlign-F | `dcalignf` |  |
+| ViT-L | `vitl` |  |
+| QE-DBA+对称传播 | `QE+GP-same` |  |
+| GSRW，GSRW-IR | `GSRW`、`GSRWir` |  |
+| QE-DBA+GSRW | `QE+GSRW` |  |
+| MBSOS，MBSOS（未校准），MBSOS-IR | `MBSOS-cal`、`MBSOS`、`MBSOSir-cal` |  |
+| 空白图编码，未校准余弦 | `Raw`、`DB` |  |
+| 基线+仅逐项证据，基线+EM，基线+隐式拒绝，基线+真值参考 | `A-SRC-2f`、`A-2f-EM`、`CAET`、`Oracle-A` |  |
+| 特征插补（系数为1） | `FeatImp` |  |
+| 逐项证据+同质性指数，逐项证据+仅红外占比 | `QE+SRC2f+kap`、`QE+SRC2f+pI` |  |
+| 开发集选定的缩放因子 | `QE+M-lam`、`QE+M-lam2` |  |
+| 截断关联（K = 10，50） | `QE+M-k10`、`QE+M-k50` |  |
+| 红外关联空间 WCCN，原始余弦，只中心化 | `L0`、`L1`、`L2` | R31 的 `link_space` 省略时为 L0，显式取 L1 或 L2。R27 用 `link_variant`。 |
+| 缺失率0.2，0.8 | `MR20`、`MR80` |  |
+| 双向缺失（缺红外0.1，0.2，0.3） | `BD10`、`BD20`、`BD30` |  |
+| 按相机1、相机2整体缺失 | `Mcam1`、`Mcam2` |  |
+| 异相机限定，异相机限定并重新拟合 | `QE+M-xcam`、`QE+M-xcam-refit` |  |
 
 ## 许可与致谢
 
