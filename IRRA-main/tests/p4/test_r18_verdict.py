@@ -585,7 +585,7 @@ class XcamAndOutputTests(unittest.TestCase):
 
 
 class RevisionTests(unittest.TestCase):
-    """独立审查后补的行为：E4 写法与三条限制、两个范围的措辞取较保守者、类型检查、健壮性、门槛附近的显示"""
+    """后补的行为：E4 写法与三条限制、两个范围的措辞取较保守者、类型检查、健壮性、门槛附近的显示"""
 
     def report_of(self, rows):
         out = run(rows)

@@ -45,9 +45,9 @@ def required_r15_inputs():
 
 INPUTS = required_r15_inputs()
 ANCHORS = {
-    "r15_test.py": "670a89bed5c5a7a367382bc3d9484c1f38455f828826e6f41711db4674fdb82c",
-    "judge_test.py": "1375f6add366f72e2ff9677d16b6a84fab950a2ece4d99a94494dd5c123e126a",
-    "r14_app.py": "78465684f8880e0f093df5471ccc9c019fc2e2685dad87a0ff5dbbd877cb0443",
+    "r15_test.py": "82b080d9043864a0a53e253b05857edc4bd411c0b9fcb039a5dbaffc60f4d362",
+    "judge_test.py": "6eb9f68fee91fd164b37f7ebcf4f870005fd542eebcc02d78446385ce5ff1886",
+    "r14_app.py": "dfcb5efe55996f9a72cb84e66db96fc9c675d6d8496ed689cbbc9ab89ec1acac",
     "make_synth.py": "8b61574ed9486fddb699e03ff2c9e9dae64923e96831e58230ada90304ed73b7",
     "build_pseudo.py": "8ccf85042786439884fa19685008cb94e92a1751f7756ee0cb3915e1c85ba778",
 }

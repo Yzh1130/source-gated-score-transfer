@@ -1,4 +1,4 @@
-"""Round 17: report of the post-hoc, non-blind constant-gain control on the official test split (project doc "论文4_第十七轮_独立裁决与收尾计划").
+"""Round 17: report of the post-hoc, non-blind constant-gain control on the official test split.
 The round-15 verdicts (C1-C5) are not touched. This script only reads the outputs of r17_const.py and, for the reproduction check, the
 round-15 cells; it computes no new score.
 

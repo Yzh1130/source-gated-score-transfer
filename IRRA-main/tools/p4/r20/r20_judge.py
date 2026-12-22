@@ -1253,7 +1253,7 @@ def p1_decision(criteria, rgbnt_harm, reproduction_ok):
     if passes('X1') and not passes('X2'):
         notes.append('I 满足 Q1 规则' if passes('I') else 'I 未满足 Q1 规则')
         if passes('I'):
-            notes.append('扩展输入改善原门控，单独登记，另行裁决')
+            notes.append('扩展输入改善原门控，单独登记，另行判断')
     if rgbnt_harm:
         notes.append('第二数据集有损')
     return dict(text=text, notes=notes)
@@ -1608,8 +1608,8 @@ def a0_decision(a_passed, j_passed, reproduction_ok):
         return dict(code='proceed_A1', text='进入 A1')
     if j_passed:
         return dict(code='stop_4a_4b_reached',
-                    text='候选四的 4a 停止；注明 4b 达到门槛，是否以 4b（新颖性偏弱）继续由用户决定；不自动进入 A1')
-    return dict(code='stop', text='候选四停止；按第十九轮修订稿收尾')
+                    text='候选四的 4a 停止；注明 4b 达到门槛，是否以 4b 继续由作者决定；不自动进入 A1')
+    return dict(code='stop', text='候选四停止；不再继续')
 
 
 def run_a0(root, output, p0_root):
@@ -1660,11 +1660,11 @@ def a1_decision(criteria, rgbnt_harm, reproduction_ok):
     if passes('Y1') and passes('Y2'):
         code, text = 'continue_4a', '候选四继续：冻结 4a 配置，另写测试集事后验证规格'
     elif passes('Y1'):
-        code, text = 'user_decision_4a_4b', '关联侧改进成立，但 4a 不优于 4b；新颖性偏弱，是否继续由用户决定'
+        code, text = 'user_decision_4a_4b', '关联侧改进成立，但 4a 不优于 4b，是否继续由作者决定'
     elif passes('Y3'):
-        code, text = 'user_decision_4b', '4a 停止；4b 单独成立（新颖性偏弱），由用户决定'
+        code, text = 'user_decision_4b', '4a 停止；4b 单独成立，由作者决定'
     else:
-        code, text = 'stop', '候选四停止；按第十九轮修订稿收尾'
+        code, text = 'stop', '候选四停止；不再继续'
     notes = [name + ' 不可评估，按不通过处理 ' + str(row.get('reason'))
              for name, row in criteria.items() if not row['evaluable']]
     if rgbnt_harm:

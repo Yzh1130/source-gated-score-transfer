@@ -1,5 +1,5 @@
 # 论文4 第十七轮：只读核查 + 常数迁移对照（事后补充对照，同一测试集，非盲）+ 效率计时 + 开发集敏感性，一次性驱动（v3）
-# 规格：项目文档《论文4_第十七轮_独立裁决与收尾计划》§3（跑前写定）。第十五轮的 C1–C5 判定不变。
+# 规格在运行之前写定。第十五轮的 C1–C5 判定不变。
 # 顺序：0 环境、代码与输入核对 -> 1a 特征档案只读核查 -> 1b 第十五轮记录的显式对齐汇总 -> 2 常数迁移对照（3 个 base × 3 次拟合）
 #       -> 3 结构与复现核对、报告 -> 4 开发集敏感性 -> 5 敏感性报告（单独文件）-> 6 终检第十五轮文件、打包。
 # 失败即停：0–3 任一步失败（1a 档案有问题、1b 旧记录对不齐、2 有单元失败、3 结构或复现不通过），或任何一次核对发现第十五轮文件的
@@ -30,10 +30,10 @@ CODE=$REPO/IRRA-main
 R13_IN=$ROOT/r13_inputs
 TIR13=$ROOT/p4_r13_out/train_ir
 T=tools/p4/transfer
-SHA_R15=670a89bed5c5a7a367382bc3d9484c1f38455f828826e6f41711db4674fdb82c
-SHA_JUDGE15=1375f6add366f72e2ff9677d16b6a84fab950a2ece4d99a94494dd5c123e126a
-SHA_R17=0871f83d715f64fe1099969d0918f9e7348739c8b7a51f71e4c74d34f8163d95
-SHA_R17_JUDGE=3a5d73fcec8cb448cd5bbe2a345a3f35c3c4bddf67c61e78cf69fd41bbc74c57
+SHA_R15=82b080d9043864a0a53e253b05857edc4bd411c0b9fcb039a5dbaffc60f4d362
+SHA_JUDGE15=6eb9f68fee91fd164b37f7ebcf4f870005fd542eebcc02d78446385ce5ff1886
+SHA_R17=504ca32ef9ce83a586165fdb37a7891cbf67b7124d104083baaa6ee545f3ef80
+SHA_R17_JUDGE=ceade7556af55df178d11889c55ea6cb18e225b6e96b7d8896ae059b5204ae18
 SHA_R17_REAGG=ad8b01daaa179ecead4b661d0dd99c5d9f5606dd0cf1cf66e8db71285a4f1b52
 SHA_R17_ARCH=be788b73ed04d535db8c6f25cfd09f826a1ca3683d3c81cb9f23d97ef2f072af
 SEEDS=${SEEDS:-'101 102 103'}

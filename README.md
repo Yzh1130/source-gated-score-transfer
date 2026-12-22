@@ -56,7 +56,7 @@
 
 1. 训练检索编码器（GPU）：三个训练种子 101、102、103，各训练 60 轮取末轮权重，不按指标选择检查点。
 2. 导出特征（GPU）：export_eval_split.py 导出开发集与测试集的逐模态特征，pack_feats.py 打包；export_train_ir_feats.py 导出训练身份的红外特征。
-3. RGBT-PEDES 测试评估与判定（CPU）：r15_test.py 与 judge_test.py（IRRA-main/tools/p4/transfer/README_r15.md）。
+3. RGBT-PEDES 测试评估与判定（CPU）：r15_test.py 与 judge_test.py（参数见两个脚本开头的说明）。
 4. 常数迁移对照与计时（CPU）：p4_r17.sh、r17_const.py、r17_judge.py（IRRA-main/tools/p4/transfer/README_r17.md）。
 5. RGBNT201-PEDES（GPU 与 CPU）：IRRA-main/tools/p4/r18/p4_r18.sh，评估脚本经 run_frozen.py 执行，r18_verdict.py 判定。
 6. 追加验证（CPU，其中一个阶段需 GPU）：IRRA-main/tools/p4/r19/p4_r19.sh（IRRA-main/tools/p4/r19/README_r19.md）。
@@ -132,12 +132,12 @@ python -B -m unittest discover -s tests/p4 -p test_r23_stage_process.py -v
 
 | 文件（相对于 `IRRA-main`） | 来源 |
 |---|---|
-| `tools/p4/transfer/r25_strata.py`、`tools/p4/r25/common.py`、`tools/p4/r25/record.py`、`tools/p4/r25/strata_agg.py` | 开发提交的原始字节 |
+| `tools/p4/transfer/r25_strata.py`、`tools/p4/r25/common.py`、`tools/p4/r25/record.py`、`tools/p4/r25/strata_agg.py` | 取自开发提交，`r25_strata.py` 整理过说明文字，`common.py` 更新了其中的校验值 |
 | `tools/p4/r25/launch.py`、`tools/p4/r25/p4_r25.sh`、`tools/p4/r25/README_r25.md` | 开发提交的原始字节 |
 | `tests/p4/test_r25.py`、`tests/p4/test_r25_background.py` | 开发提交的原始字节 |
 | `tools/p4/r25/driver.py` | 公开仓库专用版本，保留干净工作区检查并记录实际 HEAD，放宽开发分支名与父提交的限制 |
 
-评估、记录和汇总脚本逐字节取自开发提交。论文结果由开发版驱动得到。`tools/p4/r25/README_r25.md` 是开发仓库的原说明，分支名、拉取命令和目录对应作者的开发环境。公开仓库按本节运行。
+评估、记录和汇总脚本取自开发提交，评估脚本整理过说明文字，见“说明文字的整理”一节。论文结果由开发版驱动得到。`tools/p4/r25/README_r25.md` 是开发仓库的原说明，分支名、拉取命令和目录对应作者的开发环境。公开仓库按本节运行。
 
 ### 两项分析与判读
 
@@ -195,7 +195,7 @@ python -B -m unittest discover -s tests/p4 -p test_r25_background.py -v
 
 | 文件 | 来源 |
 | --- | --- |
-| `IRRA-main/tools/p4/transfer/r26_alloc.py` | 开发版评估脚本，逐字节导出 |
+| `IRRA-main/tools/p4/transfer/r26_alloc.py` | 开发版评估脚本，只整理过说明文字 |
 | `IRRA-main/tools/p4/r26/record.py`、`IRRA-main/tools/p4/r26/alloc_agg.py` | 开发版记录与汇总脚本，逐字节导出 |
 | `IRRA-main/tools/p4/r26/driver.py` | 公开仓库专用版本，只放宽对作者开发分支名与父提交的核对，保留干净工作区和实际提交号检查 |
 | `IRRA-main/tools/p4/r26/p4_r26.sh`、`IRRA-main/tools/p4/r26/README_r26.md` | 开发版启动脚本与说明，逐字节导出 |
@@ -335,6 +335,33 @@ P0 核对公开检出的实际提交号、干净工作区、冻结脚本哈希�
 | 双向缺失（缺红外0.1，0.2，0.3） | `BD10`、`BD20`、`BD30` |  |
 | 按相机1、相机2整体缺失 | `Mcam1`、`Mcam2` |  |
 | 异相机限定，异相机限定并重新拟合 | `QE+M-xcam`、`QE+M-xcam-refit` |  |
+
+## 说明文字的整理
+
+下表所列脚本在公开版中整理过注释、文档字符串与提示文字，计算代码与作者运行时相同。引用这些脚本的驱动、启动脚本与测试随之更新了校验值和对应的提示文字。作者的运行记录保存的是整理前的校验值，两者对应如下，均取 sha256 的前 16 位。
+
+| 脚本（相对于 IRRA-main/tools/p4） | 作者运行时 | 公开版 |
+| --- | --- | --- |
+| `r18/r18_verdict.py` | `ab7884c49f882632` | `549ed303b3f3ad13` |
+| `r20/r20_judge.py` | `066452af7dac4c26` | `bf1516ce1577d1a6` |
+| `transfer/judge_test.py` | `1375f6add366f72e` | `6eb9f68fee91fd16` |
+| `transfer/r13_protocol.py` | `b657ff06ea0172ca` | `d5f65e7da8d72898` |
+| `transfer/r14_app.py` | `78465684f8880e0f` | `dfcb5efe55996f9a` |
+| `transfer/r15_test.py` | `670a89bed5c5a7a3` | `82b080d9043864a0` |
+| `transfer/r17_const.py` | `0871f83d715f64fe` | `504ca32ef9ce83a5` |
+| `transfer/r17_judge.py` | `3a5d73fcec8cb448` | `ceade7556af55df1` |
+| `transfer/r18_xcam.py` | `ea2951d63034244a` | `2b07d91d4075d257` |
+| `transfer/r18_xcam_judge.py` | `e434efe0e44f1fff` | `33c17bce65b22c16` |
+| `transfer/r19_variants.py` | `9be549c92312fb2b` | `8b4abc35c93e849f` |
+| `transfer/r20_dq.py` | `2398106019898ef1` | `bb2b738aacc8cec8` |
+| `transfer/r22_donor.py` | `7800d40697d69dda` | `3e649c3d0550d674` |
+| `transfer/r25_strata.py` | `9a251d31b0e1449f` | `03492957747afdc5` |
+| `transfer/r26_alloc.py` | `1844222966833751` | `cb6293e107b7472a` |
+| `transfer/r27_s0.py` | `c5b5150993131a41` | `5577e6e46a0775c4` |
+| `transfer/r28_s1b.py` | `681176bf3e997498` | `042ec233c55233aa` |
+| `transfer/r29_s1a.py` | `9f822b17e868398c` | `7524a461510693ec` |
+| `transfer/r31_eval.py` | `4e061b40b5472141` | `4b4544de918aa58d` |
+| `transfer/r32_eval.py` | `9b7b711766f89c86` | `2a67a886b2382ce5` |
 
 ## 许可与致谢
 

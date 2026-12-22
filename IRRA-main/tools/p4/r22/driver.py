@@ -23,7 +23,7 @@ from tools.p4.r22.core import DONOR_METHODS
 
 EVALUATOR = 'tools/p4/transfer/r22_donor.py'
 BASELINE = 'tools/p4/transfer/r19_variants.py'
-BASELINE_SHA = '9be549c92312fb2b7f39911bee4a43119caa93060e10b27cd3340aa6292c0a7d'
+BASELINE_SHA = '8b4abc35c93e849fc7cb2b6eba2c6399be591efb740556e0f2bf218ffa8e7aa0'
 DATASETS = ('rgbt', 'rgbnt', 'rgbnt_subset')
 S0_METHODS = ['B*', 'QE-DBA', 'QE+M', *DONOR_METHODS]
 S1_METHODS = ['B*', 'QE-DBA', 'QE+Const', 'QE+M', *DONOR_METHODS]

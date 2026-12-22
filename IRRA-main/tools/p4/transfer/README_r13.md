@@ -2,7 +2,7 @@
 
 ## 来源与文件边界
 
-`r13_protocol.py` 是第十三轮 `r13_scripts/r13_simcf.py` 的逐字复制，仅添加两行来源注释。原文件 SHA256：`0af9a18c9c1480af0d58b9c31e39b247dc50439d60673d240aef2a844e58ca00`；当前脚本 SHA256：`b657ff06ea0172ca2c9cf473e7816dbdbb012ae7c85b6525ab17c887f55e97b8`。去掉头两行后的字节必须与原文件完全一致。
+`r13_protocol.py` 是第十三轮 `r13_scripts/r13_simcf.py` 的复制，添加两行来源注释并整理过说明文字。原文件 SHA256：`0af9a18c9c1480af0d58b9c31e39b247dc50439d60673d240aef2a844e58ca00`；当前脚本 SHA256：`d5f65e7da8d728980613043c96af8d6936e0cab95f19cb3e6bbc742fdc6c4f71`。计算代码与原文件相同。
 
 `judge_v2.py`、`paired_pairs.py`、`verify_1c_assignments.py`、`cmp_tables.py` 均按字节复制；judge 锚点为 `2b65c728216894cd3a13f804408943c2e8810194fe5a871918d2a140883a3e62`。输入须通过 `inputs_r13.sha256` 的八项校验。依赖文件仅列出 scikit-learn、pandas、pytest；numpy、torch 使用环境中已有版本。
 

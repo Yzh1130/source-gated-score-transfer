@@ -1,8 +1,8 @@
 """Round-18 xcam reproduction, paired identity bootstrap, ratio and coverage.
 Functions group_pair/load_pooled/prefix_of copied verbatim from frozen judge_test.py
-(1375f6add366f72e2ff9677d16b6a84fab950a2ece4d99a94494dd5c123e126a).
+(6eb9f68fee91fd164b37f7ebcf4f870005fd542eebcc02d78446385ce5ff1886).
 per_query/boot_ci copied verbatim from frozen r17_judge.py
-(3a5d73fcec8cb448cd5bbe2a345a3f35c3c4bddf67c61e78cf69fd41bbc74c57).
+(ceade7556af55df178d11889c55ea6cb18e225b6e96b7d8896ae059b5204ae18).
 """
 import argparse, glob, json, os, pickle, sys
 from pathlib import Path

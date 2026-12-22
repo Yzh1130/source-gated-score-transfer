@@ -11,7 +11,7 @@ from tools.p4.r18 import run_frozen
 from tools.p4.r33 import paths as p
 
 SOURCE = p.replay.TRANSFER/"r31_eval.py"
-SOURCE_SHA = "4e061b40b5472141999a69f268d91c5284050278493f46e3690ef2297e838f92"
+SOURCE_SHA = "4b4544de918aa58d9e6c02742ea6fc55782b95ef8b540066184ac9879932e507"
 NOTE = "开发集重拟合所得，与 R31 所用参数的一致性依据见报告"
 
 

@@ -1,8 +1,8 @@
-# Frozen source r19_variants.py SHA-256: 9be549c92312fb2b7f39911bee4a43119caa93060e10b27cd3340aa6292c0a7d
+# Frozen source r19_variants.py SHA-256: 8b4abc35c93e849fc7cb2b6eba2c6399be591efb740556e0f2bf218ffa8e7aa0
 # Round 18: copied from frozen r17_const.py, SHA256
-# 0871f83d715f64fe1099969d0918f9e7348739c8b7a51f71e4c74d34f8163d95.
+# 504ca32ef9ce83a586165fdb37a7891cbf67b7124d104083baaa6ee545f3ef80.
 # Only the opt-in QE+M-xcam method and its camera/coverage checks are added.
-# Round 17 (project doc "论文4_第十七轮_独立裁决与收尾计划") = the frozen round-15 script r15_test.py (sha256 670a89be...) plus:
+# Round 17 = the frozen round-15 script r15_test.py (sha256 82b080d9...) plus:
 #   QE+Const  : p'_j = (1 - g) p_j + g sum_k A_jk p_k on the frozen QE-DBA front end, with the main rule's association A, the same
 #               availability mask and r_max; one global g selected on the development fit galleries with the frozen main rule
 #               (grid --const_grid, locked before any round-17 test run; ties keep the first, i.e. the smaller, value)
@@ -15,13 +15,13 @@
 #   --kappa_a_fixed / --wccn_shrink / --wccn_shrink_eval : development sensitivity of the association temperature and the WCCN map
 #   selections whose methods are not run are skipped (selection consumes no random numbers, so every other output is unchanged)
 # With none of the new options and the round-15 method list, the outputs are those of r15_test.py (tests/p4/test_r17.py checks this).
-"""Round 15 = round-14 reference r14_app.py (sha256 78465684...) + the official-test additions of the round-15 pre-registration
-(project doc "论文4_第十五轮_官方测试集预注册"): grid preset v3 (widened baseline grids), several fitting seeds in test mode,
+"""Round 15 = round-14 reference r14_app.py (sha256 dfcb5efe...) + the official-test additions of the round-15 pre-registration:
+grid preset v3 (widened baseline grids), several fitting seeds in test mode,
 identity-disjoint test sub-galleries for the scale analysis (report-only), and one helper that groups evaluation-set names.
 Development-mode outputs with the presets dev / v2 are unchanged (checked bit for bit against r14_app.py).
 
 --- round-14 docstring ---
-Round 14 stage-2 development comparison (application-type paper route) = the round-13 reference (r13_simcf.py, sha256 0af9a18c...)
+Round 14 stage-2 development comparison = the round-13 reference (r13_simcf.py, sha256 0af9a18c...)
 plus generic post-processing baselines and compositions, all under the same identity-isolated protocol and selection rule:
   KR      : k-reciprocal re-ranking (Zhong et al. 2017) adapted to text queries (gallery k-reciprocal sets in the joint embedding space,
             query soft vector from the B* posterior), final score 1 - [(1-lam) d_Jaccard + lam (1 - P)]
@@ -31,7 +31,7 @@ plus generic post-processing baselines and compositions, all under the same iden
   FeatImp : ungated graph imputation of the missing RGB feature of IR-only items (link-weighted mean of complete items' RGB features)
   Y+M     : the main rule's directed transfer (A-2f-ctxn weights, which depend only on links and availability) applied on top of method Y
 The round-13 guard against the frozen stage-1c mixtures is removed: stage 1c ran once on 2026-10-24 and is closed.
-Spec: project doc "论文4_第十四轮_应用型路线与第二阶段对比规格" (written before any run).
+Spec: round-14 plan (written before any run).
 
 --- round-13 docstring ---
 Round 13 = round-12 cross-fitted reference + same-information controls N1-N3 (A-ctxonlyN, CAET-recalN, CAET-hardN),
@@ -49,7 +49,7 @@ Everything that is fitted or selected uses ONLY fit-fold identities:
   missingness types on the fit fold (independent 0.2/0.5/0.8, half identity-correlated, identity-level), never
   per evaluation mixture: maximise the mean fit-fold dmAP subject to every type's fit-fold dR1 >= -0.5
   (if no configuration is feasible, maximise the worst type's dR1).
-  The only exception is 'GP-same-perMix', which reproduces the ChatGPT audit (gamma chosen per mixture on a fit-fold
+  The only exception is 'GP-same-perMix', which reproduces the earlier diagnostic (gamma chosen per mixture on a fit-fold
   gallery with the same mixture type and seed) and is reported as a fairness reference.
 
 Evaluation mixtures on the eval fold: M1, M3 (B12 assignments), M4 (Bernoulli 0.5), M4c50, M4id (identity-level),
@@ -89,7 +89,7 @@ ap.add_argument('--test_seed', type=int, nargs='+', default=[0])   # plays the r
 ap.add_argument('--test_parts', type=int, nargs='*', default=[])   # round 15, test mode only: also evaluate on K identity-disjoint parts of the held-out gallery (scale analysis)
 ap.add_argument('--test_part_seed', type=int, default=9001)        # RNG of the identity partition into parts
 ap.add_argument('--allow_crossfit_test', action='store_true')   # equivalence checks only: test mode with the cross-fitted link map
-ap.add_argument('--grid_preset', choices=['dev', 'v2', 'v3'], default='dev')   # 'v2' (review): KR / RVN / QE grids with mild settings and identity options
+ap.add_argument('--grid_preset', choices=['dev', 'v2', 'v3'], default='dev')   # 'v2': KR / RVN / QE grids with mild settings and identity options
 ap.add_argument('--select_rule', choices=['constrained', 'dmap'], default='constrained')   # 'dmap': sensitivity analysis without the dR1 >= -0.5 feasibility rule
 # ---- round 17
 ap.add_argument('--fixed_selection', default=None)      # r15 selection.json of the same base archive and fitting seed: frozen QE-DBA / QEir configuration reused
@@ -638,7 +638,7 @@ def topk_idx(S, k):
     return np.argsort(-S, 1, kind='stable')[:, :k]
 
 def ir_affinity(G):
-    """gallery-gallery affinity of the IR variants (round 14, review item 1): IR-bearing pairs use the link cosine G['C'] (the shared IR
+    """gallery-gallery affinity of the IR variants (round 14): IR-bearing pairs use the link cosine G['C'] (the shared IR
     modality, same link map as the main rule); a pair with one RGB-only item is never a neighbour (-1); RGB-only pairs use the
     joint-space cosine. Label-free at evaluation time; cached per gallery."""
     if '_iraff' not in G:
@@ -1362,7 +1362,7 @@ for ss in (args.test_seed if args.test_npz else args.split_seeds):
             KR_GRID = [(k1, k2, lam) for k1 in (5, 10, 20) for k2 in (1, 3) for lam in (0.3, 0.6)]
             RVN_GRID = [(l, w) for l in (5, 10, 20) for w in (0.3, 0.5, 0.7)]
             QE_B = (0.3, 0.6)
-        elif args.grid_preset == 'v2':  # 'v2' (review items 2): the development selections sat on the grid edges; identity options included
+        elif args.grid_preset == 'v2':  # 'v2': the development selections sat on the grid edges; identity options included
             KR_GRID = [(k1, k2, lam) for k1 in (2, 3, 5, 10) for k2 in (1, 3) for lam in (0.3, 0.6, 0.8, 0.9, 1.0)]
             RVN_GRID = [(l, w) for l in (2, 3, 5, 10) for w in (0.3, 0.5, 0.7, 0.85, 0.95, 1.0)]
             QE_B = (0.1, 0.2, 0.3, 0.6)
@@ -1374,7 +1374,7 @@ for ss in (args.test_seed if args.test_npz else args.split_seeds):
             QE_GRID = [(kd, 0, 0.0) for kd in (1, 2, 3, 5, 8)] + [(kd, kq, b) for kd in (1, 2, 3, 5, 8) for kq in (2, 3, 5, 10, 20) for b in QE_B]
         else:
             QE_GRID = [(kd, 0, 0.0) for kd in (1, 3, 5)] + [(kd, kq, b) for kd in (1, 3, 5) for kq in (3, 5) for b in QE_B]
-        for sp_, sfx in (('emb', ''), ('ir', 'ir')):   # joint-space versions and IR-link versions (review item 1)
+        for sp_, sfx in (('emb', ''), ('ir', 'ir')):   # joint-space versions and IR-link versions
             if any(m in METHODS for m in (f'KR{sfx}', f'KR{sfx}+M')):
                 chosen[f'KR{sfx}'] = pooled_select(f'KR{sfx}', KR_GRID, lambda G, cfg, sp_=sp_: kr_scores(G, cfg, sp_))
             if any(m in METHODS for m in (f'RVN{sfx}', f'RVN{sfx}+M')):
@@ -1416,7 +1416,7 @@ for ss in (args.test_seed if args.test_npz else args.split_seeds):
             _t0c = time.perf_counter()
             chosen['QE+Const'] = pooled_select_table('QE+Const', [float(x) for x in args.const_grid], const_fn)
             TIMES.setdefault('select_const_s', []).append(round(time.perf_counter() - _t0c, 4))
-        # ---- review items 3-4: back-off strength for feature imputation, and the same selection rule applied to the main rule
+        # ---- back-off strength for feature imputation, and the same selection rule applied to the main rule
         def main_W(G):
             g_ = gallery_struct(G['C'], G['av'])
             if not (len(g_['J']) and len(g_['Fi'])): return g_, None
@@ -1496,7 +1496,7 @@ for ss in (args.test_seed if args.test_npz else args.split_seeds):
                 for asd in args.assign_seeds:
                     st = ASSIGN[(mx, asd)][ge]; G = build(qe, ge, st)
                     G['U'] = np.where(G['has'][:, None], proj(np.stack([IRF[s][j] if AV[s] != 2 else np.zeros(Xf.shape[1]) for j, s in zip(ge, st)])), 0)
-                    if 'GP-same-perMix' in METHODS:  # ChatGPT-audit selection: same mixture type and seed on the fit fold, mAP only
+                    if 'GP-same-perMix' in METHODS:  # diagnostic selection: same mixture type and seed on the fit fold, mAP only
                         stf = ASSIGN[(mx, asd)][gf]; Gf = build(qf, gf, stf); Wf = comp_weights_all(Gf['C'], Gf['has'], kap, th)
                         chosen['GP-same-perMix'] = max(GAM, key=lambda gm: ap_r1(gp_update(Gf['P'], Wf, gm), pf)[0].mean())
                     res, g = methods_on(G, ide, chosen)

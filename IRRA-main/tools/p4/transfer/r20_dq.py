@@ -1,10 +1,10 @@
 # Source: tools/p4/transfer/r19_variants.py
-# SHA256: 9be549c92312fb2b7f39911bee4a43119caa93060e10b27cd3340aa6292c0a7d
+# SHA256: 8b4abc35c93e849fc7cb2b6eba2c6399be591efb740556e0f2bf218ffa8e7aa0
 # 不加任何 R20 选项时，数值输出与 r19_variants.py 逐位相同。
 # Round 18: copied from frozen r17_const.py, SHA256
-# 0871f83d715f64fe1099969d0918f9e7348739c8b7a51f71e4c74d34f8163d95.
+# 504ca32ef9ce83a586165fdb37a7891cbf67b7124d104083baaa6ee545f3ef80.
 # Only the opt-in QE+M-xcam method and its camera/coverage checks are added.
-# Round 17 (project doc "论文4_第十七轮_独立裁决与收尾计划") = the frozen round-15 script r15_test.py (sha256 670a89be...) plus:
+# Round 17 = the frozen round-15 script r15_test.py (sha256 82b080d9...) plus:
 #   QE+Const  : p'_j = (1 - g) p_j + g sum_k A_jk p_k on the frozen QE-DBA front end, with the main rule's association A, the same
 #               availability mask and r_max; one global g selected on the development fit galleries with the frozen main rule
 #               (grid --const_grid, locked before any round-17 test run; ties keep the first, i.e. the smaller, value)
@@ -17,13 +17,13 @@
 #   --kappa_a_fixed / --wccn_shrink / --wccn_shrink_eval : development sensitivity of the association temperature and the WCCN map
 #   selections whose methods are not run are skipped (selection consumes no random numbers, so every other output is unchanged)
 # With none of the new options and the round-15 method list, the outputs are those of r15_test.py (tests/p4/test_r17.py checks this).
-"""Round 15 = round-14 reference r14_app.py (sha256 78465684...) + the official-test additions of the round-15 pre-registration
-(project doc "论文4_第十五轮_官方测试集预注册"): grid preset v3 (widened baseline grids), several fitting seeds in test mode,
+"""Round 15 = round-14 reference r14_app.py (sha256 dfcb5efe...) + the official-test additions of the round-15 pre-registration:
+grid preset v3 (widened baseline grids), several fitting seeds in test mode,
 identity-disjoint test sub-galleries for the scale analysis (report-only), and one helper that groups evaluation-set names.
 Development-mode outputs with the presets dev / v2 are unchanged (checked bit for bit against r14_app.py).
 
 --- round-14 docstring ---
-Round 14 stage-2 development comparison (application-type paper route) = the round-13 reference (r13_simcf.py, sha256 0af9a18c...)
+Round 14 stage-2 development comparison = the round-13 reference (r13_simcf.py, sha256 0af9a18c...)
 plus generic post-processing baselines and compositions, all under the same identity-isolated protocol and selection rule:
   KR      : k-reciprocal re-ranking (Zhong et al. 2017) adapted to text queries (gallery k-reciprocal sets in the joint embedding space,
             query soft vector from the B* posterior), final score 1 - [(1-lam) d_Jaccard + lam (1 - P)]
@@ -33,7 +33,7 @@ plus generic post-processing baselines and compositions, all under the same iden
   FeatImp : ungated graph imputation of the missing RGB feature of IR-only items (link-weighted mean of complete items' RGB features)
   Y+M     : the main rule's directed transfer (A-2f-ctxn weights, which depend only on links and availability) applied on top of method Y
 The round-13 guard against the frozen stage-1c mixtures is removed: stage 1c ran once on 2026-10-24 and is closed.
-Spec: project doc "论文4_第十四轮_应用型路线与第二阶段对比规格" (written before any run).
+Spec: round-14 plan (written before any run).
 
 --- round-13 docstring ---
 Round 13 = round-12 cross-fitted reference + same-information controls N1-N3 (A-ctxonlyN, CAET-recalN, CAET-hardN),

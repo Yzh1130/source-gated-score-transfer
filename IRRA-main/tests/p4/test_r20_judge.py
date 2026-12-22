@@ -747,7 +747,7 @@ class P1DecisionTests(unittest.TestCase):
                         for name, passed in zip(('X1','X2','I'), (x1,x2,i))}
             decision = j.p1_decision(criteria, True, True)
             self.assertTrue(decision['text'].startswith(text))
-            self.assertEqual('扩展输入改善原门控，单独登记，另行裁决' in decision['notes'], register)
+            self.assertEqual('扩展输入改善原门控，单独登记，另行判断' in decision['notes'], register)
             self.assertIn('第二数据集有损', decision['notes'])
             self.assertEqual(j.p1_decision(criteria, True, False), dict(text='复现核对不一致，先核查', notes=[]))
         criteria['X1'] = dict(evaluable=False, passed=False, reason='可评估折 < 8')

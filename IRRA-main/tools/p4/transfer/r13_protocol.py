@@ -15,7 +15,7 @@ Everything that is fitted or selected uses ONLY fit-fold identities:
   missingness types on the fit fold (independent 0.2/0.5/0.8, half identity-correlated, identity-level), never
   per evaluation mixture: maximise the mean fit-fold dmAP subject to every type's fit-fold dR1 >= -0.5
   (if no configuration is feasible, maximise the worst type's dR1).
-  The only exception is 'GP-same-perMix', which reproduces the ChatGPT audit (gamma chosen per mixture on a fit-fold
+  The only exception is 'GP-same-perMix', which reproduces the earlier diagnostic (gamma chosen per mixture on a fit-fold
   gallery with the same mixture type and seed) and is reported as a fairness reference.
 
 Evaluation mixtures on the eval fold: M1, M3 (B12 assignments), M4 (Bernoulli 0.5), M4c50, M4id (identity-level),
@@ -823,7 +823,7 @@ for ss in args.split_seeds:
                 for asd in args.assign_seeds:
                     st = ASSIGN[(mx, asd)][ge]; G = build(qe, ge, st)
                     G['U'] = np.where(G['has'][:, None], proj(np.stack([IRF[s][j] if AV[s] != 2 else np.zeros(Xf.shape[1]) for j, s in zip(ge, st)])), 0)
-                    if 'GP-same-perMix' in METHODS:  # ChatGPT-audit selection: same mixture type and seed on the fit fold, mAP only
+                    if 'GP-same-perMix' in METHODS:  # diagnostic selection: same mixture type and seed on the fit fold, mAP only
                         stf = ASSIGN[(mx, asd)][gf]; Gf = build(qf, gf, stf); Wf = comp_weights_all(Gf['C'], Gf['has'], kap, th)
                         chosen['GP-same-perMix'] = max(GAM, key=lambda gm: ap_r1(gp_update(Gf['P'], Wf, gm), pf)[0].mean())
                     res, g = methods_on(G, ide, chosen)

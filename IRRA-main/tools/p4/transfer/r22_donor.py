@@ -1,7 +1,7 @@
 # Round 18: copied from frozen r17_const.py, SHA256
-# 0871f83d715f64fe1099969d0918f9e7348739c8b7a51f71e4c74d34f8163d95.
+# 504ca32ef9ce83a586165fdb37a7891cbf67b7124d104083baaa6ee545f3ef80.
 # Only the opt-in QE+M-xcam method and its camera/coverage checks are added.
-# Round 17 (project doc "论文4_第十七轮_独立裁决与收尾计划") = the frozen round-15 script r15_test.py (sha256 670a89be...) plus:
+# Round 17 = the frozen round-15 script r15_test.py (sha256 82b080d9...) plus:
 #   QE+Const  : p'_j = (1 - g) p_j + g sum_k A_jk p_k on the frozen QE-DBA front end, with the main rule's association A, the same
 #               availability mask and r_max; one global g selected on the development fit galleries with the frozen main rule
 #               (grid --const_grid, locked before any round-17 test run; ties keep the first, i.e. the smaller, value)

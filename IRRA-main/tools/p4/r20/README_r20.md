@@ -9,7 +9,7 @@
 `tools/p4/transfer/r20_dq.py` 的来源为 `r19_variants.py`，源文件 SHA256：
 
 ```text
-9be549c92312fb2b7f39911bee4a43119caa93060e10b27cd3340aa6292c0a7d
+8b4abc35c93e849fc7cb2b6eba2c6399be591efb740556e0f2bf218ffa8e7aa0
 ```
 
 来源脚本在模块顶层解析参数、载入档案并执行拟合，不能通过普通 import 获得一个可添加命令行选项的未执行入口，因此保留其完整数值代码和继承的测试模式，另加默认关闭的 R20 分支。不加任何 R20 选项时，cells、diag_cells、selection、summary 与来源脚本逐位相同；继承的测试模式仅用于本机合成档案的等价测试，驱动不构造或调用该模式。

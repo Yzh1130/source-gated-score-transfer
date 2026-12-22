@@ -15,7 +15,7 @@ PAIRS = (
     ("QE+M", "QE+Const"), ("QE+M", "QE+CtxOnly"), ("QE+CtxOnly", "QE+Const"),
 )
 SCOPES = ("rgbt", "rgbnt")
-SOURCE_SHA256 = "9be549c92312fb2b7f39911bee4a43119caa93060e10b27cd3340aa6292c0a7d"
+SOURCE_SHA256 = "8b4abc35c93e849fc7cb2b6eba2c6399be591efb740556e0f2bf218ffa8e7aa0"
 
 
 def cell_name(fit, mix, assignment):

@@ -1,4 +1,4 @@
-"""Round-15 official-test judge (project doc "论文4_第十五轮_官方测试集预注册"): claims C1-C5 per base seed, printed tables.
+"""Round-15 official-test judge: claims C1-C5 per base seed, printed tables.
 Reads the outputs of r15_test.py. Several output directories of one base seed (one per fitting seed) are pooled: their cells are
 concatenated and their per-query records are concatenated query by query, in the order the directories are given.
 Group means are means over cells; paired differences use the identity-cluster bootstrap of the evaluation identities

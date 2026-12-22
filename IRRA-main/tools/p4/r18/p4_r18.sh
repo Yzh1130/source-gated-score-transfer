@@ -72,9 +72,9 @@ if [ "${SKIP_GIT:-0}" != 1 ]; then
   [ -z "$(git status --porcelain --untracked-files=no)" ] || stop 'Tracked working tree is dirty'
 fi
 # BEGIN EXPECTED_SHA256 (workspace values must equal committed blob values before push)
-R17_SHA=0871f83d715f64fe1099969d0918f9e7348739c8b7a51f71e4c74d34f8163d95
-R15_SHA=670a89bed5c5a7a367382bc3d9484c1f38455f828826e6f41711db4674fdb82c
-XCAM_SHA=ea2951d63034244ac407418a43b8b8237d2a7e36c1a2eb6052b1800e82b0e61d
+R17_SHA=504ca32ef9ce83a586165fdb37a7891cbf67b7124d104083baaa6ee545f3ef80
+R15_SHA=82b080d9043864a0a53e253b05857edc4bd411c0b9fcb039a5dbaffc60f4d362
+XCAM_SHA=2b07d91d4075d257094a69910e7e2b9241df25478105f4b180c2fe6ed8828230
 while read -r expected relative; do
   actual=$(sha256sum "$CODE/$relative") || stop "Code file missing: $relative"
   [ "${actual%% *}" = "$expected" ] || stop "Code SHA256 differs: $relative"
@@ -110,15 +110,15 @@ bbb245ff9a0f142eb529c2ecf9328eae517d7f4931fe6cccddabfc5e4ccc0f99  tools/p4/r18/r
 7829a0f03266421ad7a657b78dc9c634cf731984cf387748f35e0cc862a22ede  tools/p4/r18/workflow.py
 d62102d63a544726821a759b646625b34fbca8a73c0912e920fa81b9f07c1fdf  tools/p4/r18/xcam_core.py
 f12ed883cbc0b3639f3578a5cbc505bc5f3a7bfb5d15b14ad43c0fe7cce04d3e  tools/p4/train_acd.py
-1375f6add366f72e2ff9677d16b6a84fab950a2ece4d99a94494dd5c123e126a  tools/p4/transfer/judge_test.py
-1ba9cd4759b7a1f84b48853bdd127f67f9d6e6b5e179997ac009f447e5ebbf65  tools/p4/transfer/p4_r17.sh
-670a89bed5c5a7a367382bc3d9484c1f38455f828826e6f41711db4674fdb82c  tools/p4/transfer/r15_test.py
+6eb9f68fee91fd164b37f7ebcf4f870005fd542eebcc02d78446385ce5ff1886  tools/p4/transfer/judge_test.py
+8c1a28d4a94fcbee5ab0ba4bcb5d60cd213e9ac8fa47ad40ff7fde2f97e26ee9  tools/p4/transfer/p4_r17.sh
+82b080d9043864a0a53e253b05857edc4bd411c0b9fcb039a5dbaffc60f4d362  tools/p4/transfer/r15_test.py
 be788b73ed04d535db8c6f25cfd09f826a1ca3683d3c81cb9f23d97ef2f072af  tools/p4/transfer/r17_check_archives.py
-0871f83d715f64fe1099969d0918f9e7348739c8b7a51f71e4c74d34f8163d95  tools/p4/transfer/r17_const.py
-3a5d73fcec8cb448cd5bbe2a345a3f35c3c4bddf67c61e78cf69fd41bbc74c57  tools/p4/transfer/r17_judge.py
+504ca32ef9ce83a586165fdb37a7891cbf67b7124d104083baaa6ee545f3ef80  tools/p4/transfer/r17_const.py
+ceade7556af55df178d11889c55ea6cb18e225b6e96b7d8896ae059b5204ae18  tools/p4/transfer/r17_judge.py
 ad8b01daaa179ecead4b661d0dd99c5d9f5606dd0cf1cf66e8db71285a4f1b52  tools/p4/transfer/r17_reagg_r15.py
-ea2951d63034244ac407418a43b8b8237d2a7e36c1a2eb6052b1800e82b0e61d  tools/p4/transfer/r18_xcam.py
-e434efe0e44f1fff0dcd613b0195afc268ee5fd6be0e653b54403abf281f7a12  tools/p4/transfer/r18_xcam_judge.py
+2b07d91d4075d257094a69910e7e2b9241df25478105f4b180c2fe6ed8828230  tools/p4/transfer/r18_xcam.py
+33c17bce65b22c160a9640c2228ff47ede525b7ea6cc7267d9530a643586699b  tools/p4/transfer/r18_xcam_judge.py
 R18_HASHES
 # END EXPECTED_SHA256
 echo 'Driver SHA256 (printed only):'; must sha256sum "$R/p4_r18.sh"

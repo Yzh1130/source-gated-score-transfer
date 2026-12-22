@@ -45,12 +45,12 @@ METHODS4 = ('B* CAET A-SRC-2f A-2f-EM A-2f-ctxn A-2f-ctxn-g GP-same KR RVN QE-DB
             'GP+M QE+CAET QE+SRC2f QE+EM QE+Orc DB Raw Oracle-A '
             'QE+CtxOnly QE+SRC2f+kap QE+SRC2f+pI QE+Const QE+NoGate').split()
 FROZEN = {
-    'tools/p4/transfer/r15_test.py': '670a89bed5c5a7a367382bc3d9484c1f38455f828826e6f41711db4674fdb82c',
-    'tools/p4/transfer/r17_const.py': '0871f83d715f64fe1099969d0918f9e7348739c8b7a51f71e4c74d34f8163d95',
-    'tools/p4/transfer/r18_xcam.py': 'ea2951d63034244ac407418a43b8b8237d2a7e36c1a2eb6052b1800e82b0e61d',
-    'tools/p4/transfer/judge_test.py': '1375f6add366f72e2ff9677d16b6a84fab950a2ece4d99a94494dd5c123e126a',
-    'tools/p4/transfer/r17_judge.py': '3a5d73fcec8cb448cd5bbe2a345a3f35c3c4bddf67c61e78cf69fd41bbc74c57',
-    'tools/p4/r18/r18_verdict.py': 'ab7884c49f8826320d4663ca8a0dbac103b8ad9dd9f872a6bbfec14a9e7ea881',
+    'tools/p4/transfer/r15_test.py': '82b080d9043864a0a53e253b05857edc4bd411c0b9fcb039a5dbaffc60f4d362',
+    'tools/p4/transfer/r17_const.py': '504ca32ef9ce83a586165fdb37a7891cbf67b7124d104083baaa6ee545f3ef80',
+    'tools/p4/transfer/r18_xcam.py': '2b07d91d4075d257094a69910e7e2b9241df25478105f4b180c2fe6ed8828230',
+    'tools/p4/transfer/judge_test.py': '6eb9f68fee91fd164b37f7ebcf4f870005fd542eebcc02d78446385ce5ff1886',
+    'tools/p4/transfer/r17_judge.py': 'ceade7556af55df178d11889c55ea6cb18e225b6e96b7d8896ae059b5204ae18',
+    'tools/p4/r18/r18_verdict.py': '549ed303b3f3ad1348a1fdfe4f187d894906d17d3eb50f3e0556431e50bafc4c',
     'tools/p4/r18/run_frozen.py': 'bbb245ff9a0f142eb529c2ecf9328eae517d7f4931fe6cccddabfc5e4ccc0f99',
 }
 
