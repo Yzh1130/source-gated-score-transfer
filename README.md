@@ -66,14 +66,15 @@
 
 ## R10 变化的组成统计与 DCAlign-S1（第二编码器）判读
 
-本节新增的 R23 文件来自开发仓库提交 `5dcbd1c938a2169a99935c002635f11bb070b1f0`。仓库其余代码仍以 `e4b261ccdad61466d4becdf86bddb0d9185a26c4` 的快照为基线。
+本节 R23 文件除下表另注者外，取自开发提交 `5dcbd1c938a2169a99935c002635f11bb070b1f0`。其余代码仍以 `e4b261ccdad61466d4becdf86bddb0d9185a26c4` 的快照为基线。
 
 | 文件（相对于 `IRRA-main`） | 来源 |
 |---|---|
 | `tools/p4/r23/r10_exchange.py`、`tools/p4/r23/r23_judge.py` | 取自开发提交，字节一致 |
 | `tools/p4/r23/driver.py`、`tools/p4/r23/stage_process.py`、`tools/p4/r23/p4_r23.sh` | 取自开发提交，字节一致 |
 | `tests/p4/test_r23_r10x.py`、`tests/p4/test_r23_stage_process.py` | 取自开发提交，字节一致 |
-| `tools/p4/r23/training.py` | 公开快照专用。原样保留判读使用的 `inside` 路径检查与 `write_json` 写出函数 |
+| `tools/p4/r23/training.py` | 公开快照专用，保留 `inside`、`write_json`，从开发提交 `eedde7df31f55c072c799c693a52a2a653e1ea59` 补入 `dataset_root` 和 `NOCOLOR_SHA256` |
+| `tools/p4/r23/encoder_cli.py`、`resume.py`、`encoder_stages.py` | 取自开发提交 `eedde7df31f55c072c799c693a52a2a653e1ea59`，字节一致 |
 | `tests/p4/test_r23_judge_rules.py` | 公开快照专用。原样提取开发测试中的判读规则和输入夹具 |
 
 ### R10 变化的组成统计
@@ -89,11 +90,11 @@ python -B tools/p4/r23/driver.py --stage X1 --root "$DATA_ROOT"
 STAGE=X1 P4_ROOT="$DATA_ROOT" P4_REPO="$REPO_DIR" SKIP_CONDA=1 bash tools/p4/r23/p4_r23.sh
 ```
 
-公开复现流程经这两个入口只支持 X1。P0、T0、T1、T2 阶段依赖未公开的 DCAlign-S1（第二编码器）流程。DCAlign-S1（第二编码器）的评估和判读使用下述独立命令。
+公开复现流程经这两个入口只支持 X1。P0 在运行时需要未公开的 `r23/captions.py` 和训练侧核验函数，T0、T1、T2 依赖 P0 或未公开的 DCAlign-S1（第二编码器）训练流程。DCAlign-S1（第二编码器）的评估和判读使用下述独立命令。
 
 ### DCAlign-S1（第二编码器）验证
 
-DCAlign-S1（第二编码器）的训练目标与文本处理代码移植自 `Yifei-AHU/RGBT-PEDE` 的提交 `1ca105f668fb71352d888a6c1f37e0b382461d0d`。该仓库未附许可证，这部分代码不随本仓库发布。公开版 `tools/p4/r23/training.py` 只含判读用的路径检查与 JSON 写出函数。
+DCAlign-S1（第二编码器）的训练目标与文本处理代码移植自 `Yifei-AHU/RGBT-PEDE` 的提交 `1ca105f668fb71352d888a6c1f37e0b382461d0d`。该仓库未附许可证，这部分代码不随本仓库发布。公开版 `tools/p4/r23/training.py` 只保留路径解析与检查、校验值和 JSON 写出，未包含文本处理、配方派生与训练代码。
 
 取得训练种子 101、102、103 各自的开发集、测试集和训练身份红外特征 NPZ 档案后，用冻结的 `r19_variants.py` 在开发集拟合并在测试集评估。对每个训练种子运行拟合种子 7001、7002、7003，各运行一次，共九个单元。`SEED` 和 `FIT` 表示本次的种子，`DEV_DIR`、`DEV_STEM` 分别表示开发档案所在目录与不含 `.npz` 的文件名，`TEST_NPZ` 与 `TRAIN_IR_NPZ` 表示另两份档案。`UNITS` 表示九个单元的上级目录，`JUDGE_DIR` 应位于 `$DATA_ROOT/p4_r23_out` 下。先创建各单元输出目录与判读目录。
 
@@ -177,7 +178,7 @@ STAGE=S P4_ROOT="$DATA_ROOT" P4_REPO="$PWD" SKIP_CONDA=1 bash IRRA-main/tools/p4
 
 `r25_strata.py` 不带新选项时沿用 `r19_variants.py` 的输出。`run_record` 的脚本路径和 SHA-256 仍指向冻结的 `r19_variants.py`。实际执行脚本的 SHA-256 由 E 阶段清单记录。
 
-代码签名读取公开版的 `train.py`、`model/build.py`、`utils/options.py`，其字节与作者开发运行时不同。公开版 `tools/p4/r23/training.py` 的通用函数保留原样。开发侧通过训练入口将其纳入签名，公开侧的 L1 签名遍历不到它。开发侧签名还有公开快照缺少的 `datasets/dcalign_text.py`、`datasets/preprocessing.py`、`model/dcalign_s1.py`、`tools/p4/r23/captions.py` 和 `utils/qalr_v4_gate.py`。这些签名差异只影响同一检出下的计划校验和续跑匹配，评估与汇总数值不受影响。
+代码签名读取公开版的 `train.py`、`model/build.py`、`utils/options.py`，其字节与作者开发运行时不同。开发侧通过训练入口将 `tools/p4/r23/training.py` 纳入签名。公开版补入路径解析和校验值后，L1 仍从不含 DCAlign-S1 分派的训练入口遍历，R25 的代码签名不含该文件。开发侧签名还有公开快照缺少的 `datasets/dcalign_text.py`、`datasets/preprocessing.py`、`model/dcalign_s1.py`、`tools/p4/r23/captions.py` 和 `utils/qalr_v4_gate.py`。这些签名差异只影响同一检出下的计划校验和续跑匹配，评估与汇总数值不受影响。
 
 合成测试从 `IRRA-main` 目录运行，后台生命周期用例需要 Linux。
 
@@ -236,11 +237,11 @@ P0 核对公开检出的实际提交号、干净工作区、冻结脚本哈希�
 
 论文以 MLM 损失权重为 1 的 IRRA 为基础编码器（`r19/training.py`、`configs/p4/r19_mlm1_override.yaml`）。MLM 损失权重为 2 的编码器只用于敏感性对照。
 
-本节代码取自开发提交 `eedde7df31f55c072c799c693a52a2a653e1ea59`。R31 的 `digest.py` 和 `p4_r31.sh` 取自修复提交 `0c4da4bb51e61d0889bb3392917afb67402c2868`。下文列出未收录的文件。R27、R28 驱动保留开发版原文，本节没有新增公开仓库专用驱动。既有的 R25、R26 驱动沿用公开版。
+本节代码取自开发提交 `eedde7df31f55c072c799c693a52a2a653e1ea59`。R31 的 `driver.py`、`digest.py`、`p4_r31.sh` 及修复测试取自 `0c4da4bb51e61d0889bb3392917afb67402c2868`。R27 至 R33 的驱动均保留对应开发版原文，R25、R26 的驱动沿用公开仓库专用版本。
 
 ### 阶段、输入与运行环境
 
-下表说明作者的实验流程。各轮目录相对 `IRRA-main/tools/p4/`，入口为 `rNN/p4_rNN.sh`，用 `STAGE` 选择阶段，`STATUS` 在 CPU 上查询状态。各目录的 `README_rNN.md` 保留开发环境说明、运行顺序与判读规则。**公开快照只支持下文列明的部分流程**，保留的启动脚本也记录了原调用方式。
+下表说明作者的实验流程。各轮目录相对 `IRRA-main/tools/p4/`，入口为 `rNN/p4_rNN.sh`，用 `STAGE` 选择阶段，`STATUS` 在 CPU 上查询状态。各目录的 `README_rNN.md` 保留开发环境说明、运行顺序与判读规则。涉及未公开代码的限制见下文“公开版本的运行范围”。
 
 默认目录指向作者服务器。用 `P4_ROOT` 指定自己的数据与各轮产物根目录，保留各轮的相对目录结构。R27 至 R29 另用 `P4_REPO` 指向仓库根目录，R30 至 R33 从脚本位置定位仓库。涉及 RGBT 图像的流程按相应轮次说明设置 `RGBT_ROOT_DIR`。以下除标明 GPU 的计算外均使用 CPU，设备预检还会读取 GPU 信息。
 
@@ -256,16 +257,10 @@ P0 核对公开检出的实际提交号、干净工作区、冻结脚本哈希�
 
 ### 公开版本的运行范围
 
-公开版 `train.py`、`model/build.py`、`utils/options.py` 去掉了 DCAlign-S1 的训练分派、模型分派与专用参数，其余代码与作者运行时相同。IRRA 与 ViT-L 的训练不经过这些分支。三份文件的字节差异使代码签名不同，对这两条训练路径只影响同一检出下的计划校验与续跑匹配。DCAlign-S1 与 DCAlign-F 的训练代码均未发布。
-
-- **R27、R28** 的驱动可导入。公开版 `r23/training.py` 没有训练侧的 `dataset_root`，R27 的 D 在定位 RGBT 图像时会停止，DL 需要已完成的 D。R27 的 PRE、S0、F、L 与不含 DL 的 J 可按依赖顺序使用。R28 的 PRE、T、X 也需要该函数，无法从头运行完整流程。S0 可单独做回归核对，E、J 仍要求各自的上游状态和产物。
-- **R29 至 R33** 的 `driver.py` 均未收录，因而表中这五轮的启动脚本无法启动任何阶段，包括 STATUS。R29 驱动导入 `r23/encoder_stages.py`，该模块依赖 `r23/encoder_cli.py`，后者在导入时读取公开版 `r23/training.py` 缺少的 `NOCOLOR_SHA256`。这两个辅助模块及同样依赖 `encoder_cli.py` 的 `r23/resume.py` 未收录。R30、R31、R32、R33 驱动依次在导入时依赖前一轮驱动。
-- **R29** 的 `train_vitl.py` 在导入时需要 `dataset_root`，且 MLM1 基础配方继承了旧版 DCAlign-lite 参数，故没有收录 TL 的这个入口。`s1a_judge.py` 导入上述 R23 模块及 R29 驱动，G、J 的判读入口也未收录。`dcalign_f.py` 包含来自 `Yifei-AHU/RGBT-PEDE` 的移植代码，`hookcheck.py` 用于参考核对，`export_fused.py` 导入移植模块，故未收录 H、TD、XD 的这些文件。已有档案的开发集迁移评估代码见 `transfer/r29_s1a.py`。
-- **R30** 的 `test_export.py` 在导入时依赖 `export_fused.py`，因此 XT 的所有编码器共用的导出入口均未收录。
-- **R31** 保留 `transfer/r31_eval.py`、`r31/replay.py`、`freeze.py`、`parity.py`、`enc_judge.py` 与 `digest.py`。冻结检查保持原样，外围清单还需要缺失的 `r30/driver.py`。历史启动文件 `r31/replay/p4_r15_test.sh` 含固定远端主机地址，未收录。保留的 `r31/replay/p4_r15_s103.sh` 只记录历史调用，直接启动会在 R15 的固定提交核对处停止。T2 使用的 `transfer/r15_test.py` 仍在仓库内。
-- **R32、R33** 保留 `transfer/r32_eval.py`、`r32/baselines.py`、`guard.py`、`timing32.py` 与 R33 各提取模块。R32 的 `judge32.py` 须从缺失的同轮驱动读取方法清单，未收录。评估入口仍执行各自的档案检查，提取和汇总模块需由调用方提供对应输入。
-
-测试目录为 `IRRA-main/tests/p4/`。因在导入时依赖移植模块或核对脚本，未收录 `test_r29_dcalign_f.py`、`test_r29_export.py`、`test_r30_export.py`。因在导入时依赖缺失的训练、驱动或判读模块，未收录 `test_r29_vitl.py`、`test_r29_driver.py`、`test_r29_s1a.py`、`test_r30_driver.py`、`test_r31_driver.py`、`test_r31_fix1.py`、`test_r31_replay.py`、`test_r32_driver.py`、`test_r32_judge.py`、`test_r33_driver.py`。`test_r32_eval.py` 中的 `test_enabled` 需要 `r32/driver.py` 的方法清单，其余用例原样保存在 `test_r32_eval_public.py`。在 `IRRA-main` 下运行这些测试时，用 `python -B -m pytest -o pythonpath=tests/p4` 后接测试文件路径，供同目录辅助模块互相导入。
+- R29 的 PRE 需要 `r23/training.py` 中未公开的 DCAlign-S1 路径与文本核验函数 `stage_paths`、`records`，因此依赖 PRE 的 TL、TD 及后续导出、评估和汇总无法从头跑通。R29 的 H、TD、XD 分别缺少 `hookcheck.py`、`dcalign_f.py`、`export_fused.py`，它们用于核对、包含或导入未发布的移植代码。
+- R30 的 XT 共用 `r30/test_export.py`，该文件在导入时依赖 `export_fused.py`，所有编码器的测试导出均受限。
+- R31 的历史副本 `replay/p4_r15_test.sh` 因含固定远端主机名未收录，`replay/p4_r15_s103.sh` 要求原 R15 提交，两者均不用于 T2 的实际评估。
+- 在 `IRRA-main` 下用 `python -B -m pytest -o pythonpath=tests/p4` 后接测试文件路径。未收录依赖移植模块的 `test_r29_dcalign_f.py`、`test_r29_export.py`、`test_r30_export.py`，以及 `test_r31_fix1.py` 中读取开发历史的用例，其余修复测试见 `test_r31_fix1_public.py`。
 
 ## 论文表图与代码的对应
 
@@ -273,15 +268,17 @@ P0 核对公开检出的实际提交号、干净工作区、冻结脚本哈希�
 
 | 论文位置 | 代码与阶段 |
 | --- | --- |
+| 表1 的来源覆盖率 | R33。 |
 | 表2，表D1 至 D5 | R31 T1（`r31_eval.py`）。GSRW、MBSOS、QE-DBA+对称传播及其变体来自 R32 E（`r32_eval.py`、`r32/baselines.py`）。 |
-| 表3，表E1 至 E3 | 基础编码器训练见 `r19/training.py`，ViT-L 的开发入口为未收录的 `r29/train_vitl.py`。评估见 R31 T1。 |
+| 表3，表E1 至 E3 | 基础编码器训练见 `r19/training.py`，ViT-L 训练见 `r29/train_vitl.py`。评估见 R31 T1。 |
 | 表4，表F1 至 F4，图4 | R31 T1、T1b。表4 中系数重新分配的两行与表F5 来自 R31 T2 重跑 R26。 |
 | 表5，表F6 | R31 T2 重跑 R25。 |
 | 附录F.6 的供体放宽 | R31 T2 重跑 R22。 |
 | 图2(a)，表G1 | R31 T1。 |
 | 图2(b)，表G2 | R32 E。 |
 | 表G3，表G4 | R31 T2 重跑 R18、R19。 |
-| 表H1，表H2，表H4 | R31 T2 的 R17X、R23 X1、R25。 |
+| 表H1 | R31 T2 的 R17X 与 R33。 |
+| 表H2，表H4 | R31 T2 的 R23 X1、R25。 |
 | 图3，表B4，表B5，表G5，表H3，附录H.5 | R33 的 `extract.py`、`rankings.py`、`refit.py`、`tables.py` 等提取模块。 |
 | 表I1，表I2 | R32 TM、E。 |
 | 附录J | R20、R27、R28 的开发集实验。 |

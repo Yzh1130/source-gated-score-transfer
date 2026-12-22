@@ -62,6 +62,29 @@ def test_gp_and_cut():
     assert np.all((t > 0).sum(1) == 2)
 
 
+def test_enabled(tmp_path):
+    from tools.p4.r32.driver import METHODS
+    tmp_path = tmp_path/"p4_r32_out"
+    tmp_path.mkdir()
+    evaluate(tmp_path, NEW, ["--methods", *METHODS, "--mixes", "M4", *b.MIX])
+    from tools.p4.r19.r19_judge import one
+    with one(tmp_path/"out", "r12_*_cells.csv").open() as fp:
+        rows = list(csv.DictReader(fp))
+    # The shared R31 fixture also requests the lambda and constant curves.
+    assert sum(row["method"] in METHODS for row in rows) == len(METHODS)*6
+    with next((tmp_path/"out").glob("*_perq_ext.pkl")).open("rb") as fp:
+        data = pickle.load(fp)
+        rec = data["records"]
+    for mix in b.MIX:
+        def get(m):
+            return rec[7001, "test", mix, 7031, m]
+        assert get("QE+M-k10")
+        for key in ("AP", "R1", "R5", "R10", "mINP"):
+            np.testing.assert_array_equal(get("QE+M")[key], get("QE+M-k50")[key])
+        if mix.startswith("BD"):
+            meta = data["meta"]["bd"][7001,"test",mix,7031]
+            assert meta["unchanged"] and "positive_rgb_only" in meta
+
 def test_calibration():
     q, g, pos = np.arange(3), np.arange(5), np.eye(3,5)
     def build(x, y, state):
